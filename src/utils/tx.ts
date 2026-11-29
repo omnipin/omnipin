@@ -88,6 +88,7 @@ export const sendTransaction = async ({
   data,
   from,
   value = 0n,
+  gasBuffer = 0n,
 }: {
   provider: Provider
   chainId: number
@@ -96,6 +97,7 @@ export const sendTransaction = async ({
   data: Hex
   from: Address
   value?: bigint
+  gasBuffer?: bigint
 }) => {
   const estimatedGas = await estimateGas({
     provider,
@@ -105,7 +107,14 @@ export const sendTransaction = async ({
     value: value === 0n ? '0x0' : fromNumber(value),
   })
 
+  const gasLimit = estimatedGas + gasBuffer
+
   logger.info(`Estimated gas: ${estimatedGas}`)
+  if (gasBuffer > 0n) {
+    logger.info(
+      `Gas limit: ${gasLimit} (${estimatedGas} + ${gasBuffer} buffer)`,
+    )
+  }
 
   const nonce = toBigInt(
     await provider.request({
@@ -141,7 +150,7 @@ export const sendTransaction = async ({
     to,
     data,
     value,
-    gas: estimatedGas,
+    gas: gasLimit,
     nonce,
   })
 

@@ -52,6 +52,14 @@ const ensOptions = [
     description: 'Do not send a transaction',
     type: 'boolean',
   },
+  {
+    name: 'gas-buffer',
+    description:
+      'Extra gas (in wei-of-gas units) added on top of the estimated gas limit. ' +
+      'Use when the RPC/light client underestimates gas and the transaction ' +
+      'would otherwise revert with out-of-gas.',
+    type: 'string',
+  },
 ] as const
 
 cli.command(
