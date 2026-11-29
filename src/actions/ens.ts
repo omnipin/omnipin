@@ -23,6 +23,7 @@ import {
   prepareUpdateEnsArgs,
   setContentHash,
 } from '../utils/ens.js'
+import { parseNumber } from '../utils/env.js'
 import { assertCID } from '../utils/ipfs.js'
 import { logger } from '../utils/logger.js'
 import { getNonce } from '../utils/safe/constants.js'
@@ -49,6 +50,7 @@ export type EnsActionArgs = Partial<{
   'rpc-url': string
   verbose: boolean
   'dry-run': boolean
+  'gas-buffer': string | number
 }>
 
 export const ensAction = async ({
@@ -65,7 +67,10 @@ export const ensAction = async ({
     safe: safeAddress,
     'rpc-url': rpcUrl,
     'dry-run': dryRun,
+    'gas-buffer': rawGasBuffer,
   } = options
+
+  const gasBuffer = Math.max(0, parseNumber(String(rawGasBuffer)) ?? 0)
 
   assertCID(cid)
   if (!domain) throw new MissingCLIArgsError(['domain'])
@@ -225,6 +230,7 @@ export const ensAction = async ({
         to: resolverAddress,
         data,
         from,
+        gasBuffer: BigInt(gasBuffer),
       })
 
       logger.info(
