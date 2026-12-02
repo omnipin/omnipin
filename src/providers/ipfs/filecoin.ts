@@ -255,7 +255,7 @@ export const uploadToFilecoin: UploadFunction<{
           chain,
         })
 
-    await simulateTransaction(params)
+    await simulateTransaction({ ...params, chainId: chain.id })
 
     const hash = await sendTransaction({
       ...params,

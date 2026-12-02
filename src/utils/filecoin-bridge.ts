@@ -720,6 +720,7 @@ const estimateFilSwapGas = async ({
         data: tx.data,
         from: signer,
         value: tx.value ? fromNumber(BigInt(tx.value)) : '0x0',
+        chainId: FILECOIN_MAINNET.id,
       })
   const block = await provider.request({
     method: 'eth_getBlockByNumber',
