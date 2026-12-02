@@ -3,20 +3,35 @@ import { describe, it } from 'node:test'
 import * as Provider from 'ox/Provider'
 import { fromHttp } from 'ox/RpcTransport'
 import * as TxEnvelopeEip1559 from 'ox/TxEnvelopeEip1559'
-import { getBalance, sendTransaction } from '../../src/utils/tx.js'
+import {
+  estimateGas,
+  getBalance,
+  sendTransaction,
+  simulateTransaction,
+} from '../../src/utils/tx.js'
 
 // A mock Provider that serves a fixed `eth_estimateGas` result and records the
 // serialized transaction that `sendTransaction` broadcasts, so tests can assert
 // on the gas limit that was actually signed.
 const makeProvider = ({ estimatedGas }: { estimatedGas: bigint }) => {
   let broadcasted: TxEnvelopeEip1559.Serialized | undefined
+  // `gas` cap passed on each eth_estimateGas / eth_call, in call order.
+  const simulationGas: unknown[] = []
   const provider = {
     request: async (args: {
       method: string
       params?: readonly unknown[]
     }): Promise<unknown> => {
       switch (args.method) {
+        case 'eth_call':
+          simulationGas.push(
+            (args.params?.[0] as { gas?: unknown } | undefined)?.gas,
+          )
+          return '0x'
         case 'eth_estimateGas':
+          simulationGas.push(
+            (args.params?.[0] as { gas?: unknown } | undefined)?.gas,
+          )
           return `0x${estimatedGas.toString(16)}`
         case 'eth_getTransactionCount':
           return '0x0'
@@ -35,6 +50,7 @@ const makeProvider = ({ estimatedGas }: { estimatedGas: bigint }) => {
 
   return {
     provider,
+    simulationGas,
     getBroadcasted: () => {
       if (!broadcasted) throw new Error('no transaction was broadcast')
       return broadcasted
@@ -45,6 +61,18 @@ const makeProvider = ({ estimatedGas }: { estimatedGas: bigint }) => {
 const SIGNER: `0x${string}` = `0x${'11'.repeat(20)}`
 const TO: `0x${string}` = `0x${'22'.repeat(20)}`
 const DATA = '0x1234'
+
+// 2^24, the EIP-7825 per-tx cap used for EVM chains.
+const EVM_GAS_CAP = '0x1000000'
+// 10B, the Filecoin block gas limit.
+const FILECOIN_GAS_CAP = '0x2540be400'
+
+// USDFC on Filecoin mainnet, and an approve(FilecoinPay, 1) call on it.
+// approve needs no balance, so any sender works.
+const USDFC = '0x80B98d3aa09ffff255c3ba4A241111Ff1262F045'
+const USDFC_APPROVE_DATA =
+  '0x095ea7b300000000000000000000000023b1e018f08bb982348b15a86ee926eebf7f4daa0000000000000000000000000000000000000000000000000000000000000001'
+const FILECOIN_SENDER = '0xDD55F1be37A22f2B535911CbCF7FbdBfD0a5d39e'
 
 describe('tx utils', () => {
   describe('getBalance', () => {
@@ -101,6 +129,70 @@ describe('tx utils', () => {
 
       const tx = TxEnvelopeEip1559.from(getBroadcasted())
       assert.strictEqual(tx.gas, estimatedGas + 1_000n)
+    })
+  })
+
+  describe('simulation gas cap', () => {
+    const PK = `0x${'12'.repeat(32)}` as `0x${string}`
+
+    it('keeps the 2^24 cap when estimating on an EVM chain', async () => {
+      const { provider, simulationGas } = makeProvider({ estimatedGas: 1n })
+      await sendTransaction({
+        provider,
+        chainId: 1,
+        privateKey: PK,
+        to: TO,
+        data: DATA,
+        from: SIGNER,
+      })
+      assert.deepStrictEqual(simulationGas, [EVM_GAS_CAP])
+    })
+
+    for (const chainId of [314, 314159]) {
+      it(`uses the Filecoin block gas limit when estimating on chain ${chainId}`, async () => {
+        const { provider, simulationGas } = makeProvider({ estimatedGas: 1n })
+        await sendTransaction({
+          provider,
+          chainId,
+          privateKey: PK,
+          to: TO,
+          data: DATA,
+          from: SIGNER,
+        })
+        assert.deepStrictEqual(simulationGas, [FILECOIN_GAS_CAP])
+      })
+    }
+
+    it('uses the Filecoin block gas limit when simulating on Filecoin', async () => {
+      const { provider, simulationGas } = makeProvider({ estimatedGas: 1n })
+      await simulateTransaction({
+        provider,
+        to: TO,
+        data: DATA,
+        from: SIGNER,
+        chainId: 314,
+      })
+      await simulateTransaction({ provider, to: TO, data: DATA, from: SIGNER })
+      assert.deepStrictEqual(simulationGas, [FILECOIN_GAS_CAP, EVM_GAS_CAP])
+    })
+
+    // Live, read-only: no signing, no funds. An anvil fork of Filecoin can't
+    // reproduce this because it runs contracts on the EVM (~54k gas); only a
+    // real FEVM node charges FEVM gas.
+    it('estimates a USDFC approve on Filecoin mainnet above the 2^24 cap', {
+      timeout: 30_000,
+    }, async () => {
+      const provider = Provider.from(
+        fromHttp('https://api.node.glif.io/rpc/v1'),
+      )
+      const gas = await estimateGas({
+        provider,
+        to: USDFC,
+        data: USDFC_APPROVE_DATA,
+        from: FILECOIN_SENDER,
+        chainId: 314,
+      })
+      assert.ok(gas > 16_777_216n, `expected FEVM gas above 2^24, got ${gas}`)
     })
   })
 })
