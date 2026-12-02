@@ -72,7 +72,7 @@ export const bridgeAction = async ({
 
     logger.success('Bridge complete')
     if (options.verbose) {
-      logger.text(stringifyJson(result))
+      logger.text(stringifyJson(result, 2))
     }
     return
   }
@@ -116,7 +116,7 @@ export const bridgeAction = async ({
     })
 
     if (options.verbose) {
-      logger.text(stringifyJson(result))
+      logger.text(stringifyJson(result, 2))
     }
   }
 }

@@ -88,7 +88,7 @@ export const depositAction = async ({
     })
 
     if (options.verbose) {
-      logger.text(stringifyJson(result))
+      logger.text(stringifyJson(result, 2))
     }
     return
   }
@@ -106,7 +106,7 @@ export const depositAction = async ({
     })
 
     if (options.verbose) {
-      logger.text(stringifyJson(result))
+      logger.text(stringifyJson(result, 2))
     }
   }
 }
