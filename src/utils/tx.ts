@@ -10,19 +10,12 @@ import { logger } from './logger.js'
 // Helios enforces the EIP-7825 tx gas cap (2^24 = 16,777,216) for eth_call validation.
 export const SIMULATION_GAS_LIMIT = fromNumber(16_777_216)
 
-// FEVM gas units are far larger than EVM ones (a plain ERC-20 transfer costs
-// ~30M), so 2^24 makes almost every Filecoin estimate fail with "out of gas".
-// Use the Filecoin block gas limit instead.
-export const FILECOIN_SIMULATION_GAS_LIMIT = fromNumber(10_000_000_000)
-
-/** Filecoin mainnet and Calibration testnet. */
 const FILECOIN_CHAIN_IDS: readonly number[] = [314, 314159]
 
-/** Gas cap to pass on `eth_call` / `eth_estimateGas` for a given chain. */
-export const getSimulationGasLimit = (chainId?: number): Hex =>
+const simulationGas = (chainId?: number): { gas?: Hex } =>
   chainId !== undefined && FILECOIN_CHAIN_IDS.includes(chainId)
-    ? FILECOIN_SIMULATION_GAS_LIMIT
-    : SIMULATION_GAS_LIMIT
+    ? {}
+    : { gas: SIMULATION_GAS_LIMIT }
 
 export const estimateGas = async ({
   provider,
@@ -37,7 +30,6 @@ export const estimateGas = async ({
   data: Hex
   from: Address
   value?: Hex
-  /** Selects the simulation gas cap (Filecoin needs a much higher one). */
   chainId?: number
 }): Promise<bigint> => {
   return toBigInt(
@@ -49,7 +41,7 @@ export const estimateGas = async ({
           to,
           data,
           value,
-          gas: getSimulationGasLimit(chainId),
+          ...simulationGas(chainId),
         },
         'latest',
       ],
@@ -83,7 +75,6 @@ export const simulateTransaction = async ({
   to: Address
   data: Hex
   from: Address
-  /** Selects the simulation gas cap (Filecoin needs a much higher one). */
   chainId?: number
 }): Promise<unknown> => {
   return provider.request({
@@ -93,7 +84,7 @@ export const simulateTransaction = async ({
         to,
         data,
         from,
-        gas: getSimulationGasLimit(chainId),
+        ...simulationGas(chainId),
       },
       'latest',
     ],
