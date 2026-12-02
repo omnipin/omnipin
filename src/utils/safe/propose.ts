@@ -1,6 +1,7 @@
 import { type Address, checksum } from 'ox/Address'
 import type { Hex } from 'ox/Hex'
 import type { ChainName } from '../../types.js'
+import { stringifyJson } from '../json.js'
 import { chainToSafeApiUrl } from '../safe.js'
 import type { SafeTransactionData } from './types.js'
 
@@ -24,20 +25,17 @@ export const proposeTransaction = async ({
     `${chainToSafeApiUrl(chainName)}/api/v1/safes/${safeAddress}/multisig-transactions/`,
     {
       method: 'POST',
-      body: JSON.stringify(
-        {
-          ...txData,
-          contractTransactionHash: safeTxHash,
-          sender: checksum(address),
-          signature: senderSignature,
-          origin: 'Omnipin',
-          value: 0n,
-          baseGas: txData.baseGas ?? 0n,
-          gasPrice: txData.gasPrice ?? 0n,
-          safeTxGas: txData.safeTxGas ?? 0n,
-        },
-        (_, v) => (typeof v === 'bigint' ? v.toString() : v),
-      ),
+      body: stringifyJson({
+        ...txData,
+        contractTransactionHash: safeTxHash,
+        sender: checksum(address),
+        signature: senderSignature,
+        origin: 'Omnipin',
+        value: 0n,
+        baseGas: txData.baseGas ?? 0n,
+        gasPrice: txData.gasPrice ?? 0n,
+        safeTxGas: txData.safeTxGas ?? 0n,
+      }),
       headers: {
         'Content-Type': 'application/json',
       },

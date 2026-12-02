@@ -14,4 +14,20 @@ describe('stringifyJson', () => {
       depositedAmount: '8261115000000000000',
     })
   })
+
+  it('is compact by default and indents when given a space', () => {
+    const value = { gasPrice: 0n, nested: { safeTxGas: 21_000n } }
+    assert.strictEqual(
+      stringifyJson(value),
+      '{"gasPrice":"0","nested":{"safeTxGas":"21000"}}',
+    )
+    assert.strictEqual(
+      stringifyJson(value, 2),
+      JSON.stringify(
+        { gasPrice: '0', nested: { safeTxGas: '21000' } },
+        null,
+        2,
+      ),
+    )
+  })
 })
