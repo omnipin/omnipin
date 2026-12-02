@@ -9,6 +9,7 @@ import {
   type FulaChainKey,
   isFulaChainKey,
 } from '../utils/fula-deposit.js'
+import { stringifyJson } from '../utils/json.js'
 import { logger } from '../utils/logger.js'
 
 export type DepositActionArgs = Partial<{
@@ -87,7 +88,7 @@ export const depositAction = async ({
     })
 
     if (options.verbose) {
-      logger.text(JSON.stringify(result, null, 2))
+      logger.text(stringifyJson(result))
     }
     return
   }
@@ -105,7 +106,7 @@ export const depositAction = async ({
     })
 
     if (options.verbose) {
-      logger.text(JSON.stringify(result, null, 2))
+      logger.text(stringifyJson(result))
     }
   }
 }
