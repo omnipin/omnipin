@@ -64,6 +64,8 @@ const DATA = '0x1234'
 
 // 2^24, the EIP-7825 per-tx cap used for EVM chains.
 const EVM_GAS_CAP = '0x1000000'
+// 10B, the Filecoin block gas limit.
+const FILECOIN_GAS_CAP = '0x2540be400'
 // Recorded when the request carries no `gas` field at all.
 const OMITTED = 'omitted'
 
@@ -149,7 +151,7 @@ describe('tx utils', () => {
     })
 
     for (const chainId of [314, 314159]) {
-      it(`omits the gas cap when estimating on chain ${chainId}`, async () => {
+      it(`uses the Filecoin block gas limit when estimating on chain ${chainId}`, async () => {
         const { provider, simulationGas } = makeProvider({ estimatedGas: 1n })
         await sendTransaction({
           provider,
@@ -159,11 +161,11 @@ describe('tx utils', () => {
           data: DATA,
           from: SIGNER,
         })
-        assert.deepStrictEqual(simulationGas, [OMITTED])
+        assert.deepStrictEqual(simulationGas, [FILECOIN_GAS_CAP])
       })
     }
 
-    it('omits the gas cap when simulating on Filecoin', async () => {
+    it('uses the Filecoin block gas limit when simulating on Filecoin', async () => {
       const { provider, simulationGas } = makeProvider({ estimatedGas: 1n })
       await simulateTransaction({
         provider,
@@ -173,7 +175,7 @@ describe('tx utils', () => {
         chainId: 314,
       })
       await simulateTransaction({ provider, to: TO, data: DATA, from: SIGNER })
-      assert.deepStrictEqual(simulationGas, [OMITTED, EVM_GAS_CAP])
+      assert.deepStrictEqual(simulationGas, [FILECOIN_GAS_CAP, EVM_GAS_CAP])
     })
 
     // Live, read-only: no signing, no funds. An anvil fork of Filecoin can't
