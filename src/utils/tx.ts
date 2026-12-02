@@ -12,10 +12,12 @@ export const SIMULATION_GAS_LIMIT = fromNumber(16_777_216)
 
 const FILECOIN_CHAIN_IDS: readonly number[] = [314, 314159]
 
-const simulationGas = (chainId?: number): { gas?: Hex } =>
+const FILECOIN_SIMULATION_GAS_LIMIT = fromNumber(10_000_000_000)
+
+const simulationGasLimit = (chainId?: number): Hex =>
   chainId !== undefined && FILECOIN_CHAIN_IDS.includes(chainId)
-    ? {}
-    : { gas: SIMULATION_GAS_LIMIT }
+    ? FILECOIN_SIMULATION_GAS_LIMIT
+    : SIMULATION_GAS_LIMIT
 
 export const estimateGas = async ({
   provider,
@@ -41,7 +43,7 @@ export const estimateGas = async ({
           to,
           data,
           value,
-          ...simulationGas(chainId),
+          gas: simulationGasLimit(chainId),
         },
         'latest',
       ],
@@ -84,7 +86,7 @@ export const simulateTransaction = async ({
         to,
         data,
         from,
-        ...simulationGas(chainId),
+        gas: simulationGasLimit(chainId),
       },
       'latest',
     ],
