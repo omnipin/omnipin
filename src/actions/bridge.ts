@@ -11,6 +11,7 @@ import {
   bridgeFilecoin,
   isSourceChainKey as isFilecoinSourceChainKey,
 } from '../utils/filecoin-bridge.js'
+import { stringifyJson } from '../utils/json.js'
 import { logger } from '../utils/logger.js'
 
 export type BridgeActionArgs = Partial<{
@@ -71,7 +72,7 @@ export const bridgeAction = async ({
 
     logger.success('Bridge complete')
     if (options.verbose) {
-      logger.text(JSON.stringify(result, null, 2))
+      logger.text(stringifyJson(result))
     }
     return
   }
@@ -115,7 +116,7 @@ export const bridgeAction = async ({
     })
 
     if (options.verbose) {
-      logger.text(JSON.stringify(result, null, 2))
+      logger.text(stringifyJson(result))
     }
   }
 }
