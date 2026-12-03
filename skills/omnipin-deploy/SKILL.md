@@ -37,8 +37,8 @@ Follow this flow strictly. Do not invent env var names or providers — only use
 
 Ask the user to pick one or more providers. Present the list grouped by network, and note which ones can *upload* content versus only *pin an existing CID*:
 
-- **IPFS — upload-capable** (can host the first copy): `Filecoin`, `Filebase`, `IPFSNinja`, `Pinata`, `Lighthouse`, `Fula`, `SimplePage`
-- **IPFS — pin-only** (re-pin a CID uploaded by another provider): `Spec`, `4EVERLAND`, `QuickNode`, `Blockfrost`, `Aleph`, `AIOZ`
+- **IPFS — upload-capable** (can host the first copy): `Filecoin`, `Filebase`, `Pinata`, `Lighthouse`, `Fula`, `SimplePage`
+- **IPFS — pin-only** (re-pin a CID uploaded by another provider): `Spec`, `4EVERLAND`, `QuickNode`, `Aleph`, `AIOZ`
 - **Swarm** (mutually exclusive with IPFS providers): `Bee` (recommended), `Swarmy`
 
 Important constraints:
@@ -183,7 +183,6 @@ Use these env var names exactly. Do not invent variants.
 |--------------|---------------------|--------|-------------------|
 | Filecoin     | `Filecoin`          | ✅ | `OMNIPIN_FILECOIN_TOKEN` — private key of a wallet funded with FIL + USDfc, see [Funding a Filecoin wallet](#funding-a-filecoin-wallet). **Do not ask for SP overrides by default**; Omnipin picks a storage provider automatically. Only mention `OMNIPIN_FILECOIN_SP_URL` / `OMNIPIN_FILECOIN_SP_ADDRESS` if the user explicitly wants to pin to a specific SP. |
 | Filebase     | `Filebase`          | ✅ | `OMNIPIN_FILEBASE_TOKEN` + `OMNIPIN_FILEBASE_BUCKET_NAME` when uploading. The token differs per mode: for **upload** it's base64 of `accessKey:accessSecret` (S3 API), for **pin-only** it's an IPFS RPC API key. Paid plan required for uploads. |
-| IPFS.NINJA   | `IPFSNinja`         | ✅ | `OMNIPIN_IPFS_NINJA_TOKEN` (key starts with `bws_`; generate at <https://ipfs.ninja/api-keys>). Max 100 MB CAR per upload. |
 | Pinata       | `Pinata`            | ✅ | `OMNIPIN_PINATA_TOKEN` (JWT) |
 | Lighthouse   | `Lighthouse`        | ✅ | `OMNIPIN_LIGHTHOUSE_TOKEN` |
 | Fula         | `Fula`              | ✅ | `OMNIPIN_FULA_TOKEN` (JWT from <https://cloud.fx.land> → API Keys). 500 MB free, then pay-as-you-go in `$FULA`. Top up with `omnipin deposit --provider=Fula <amount>`, which signs with `OMNIPIN_FULA_PK` (a wallet key — **never** the JWT). |
@@ -191,7 +190,6 @@ Use these env var names exactly. Do not invent variants.
 | Spec (generic pinning service) | `Spec` | ❌ | `OMNIPIN_SPEC_TOKEN`, `OMNIPIN_SPEC_URL` |
 | 4EVERLAND    | `4EVERLAND`         | ❌ | `OMNIPIN_4EVERLAND_TOKEN` |
 | QuickNode    | `QuickNode`         | ❌ | `OMNIPIN_QUICKNODE_TOKEN` |
-| Blockfrost   | `Blockfrost`        | ❌ | `OMNIPIN_BLOCKFROST_TOKEN` |
 | Aleph        | `Aleph`             | ❌ | `OMNIPIN_ALEPH_TOKEN` (private key). Optional: `OMNIPIN_ALEPH_CHAIN` (`ETH` \| `AVAX` \| `BASE`) |
 | AIOZ         | `AIOZ`              | ❌ | `OMNIPIN_AIOZ_TOKEN` in `api_key:api_secret` form (two values from the AIOZ API Keys page, joined with a colon). Needs an AIOZ balance on AIOZ Network — top up with `omnipin bridge --provider=AIOZ --from-chain=eth --to=<aioz-pin-account> <amount>`. |
 

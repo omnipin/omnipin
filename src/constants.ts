@@ -5,11 +5,6 @@ import {
 import { pinOnAioz } from './providers/ipfs/aioz.js'
 import { pinToAleph, statusOnAleph } from './providers/ipfs/aleph.js'
 import {
-  pinOnBlockfrost,
-  statusOnBlockfrost,
-  unpinOnBlockfrost,
-} from './providers/ipfs/blockfrost.js'
-import {
   statusOnFilebase,
   uploadOnFilebase,
 } from './providers/ipfs/filebase.js'
@@ -22,11 +17,6 @@ import {
   unpinOnFula,
   uploadOnFula,
 } from './providers/ipfs/fula.js'
-import {
-  statusOnIpfsNinja,
-  unpinOnIpfsNinja,
-  uploadOnIpfsNinja,
-} from './providers/ipfs/ipfs-ninja.js'
 import {
   unpinOnLighthouse,
   uploadOnLighthouse,
@@ -124,14 +114,6 @@ export const PROVIDERS: Record<
     supported: 'both',
     protocol: 'ipfs',
   },
-  IPFS_NINJA_TOKEN: {
-    name: 'IPFSNinja',
-    upload: uploadOnIpfsNinja,
-    status: statusOnIpfsNinja,
-    unpin: unpinOnIpfsNinja,
-    supported: 'both',
-    protocol: 'ipfs',
-  },
   SWARMY_TOKEN: {
     name: 'Swarmy',
     upload: uploadOnSwarmy,
@@ -149,14 +131,6 @@ export const PROVIDERS: Record<
     upload: uploadOnHoverfly,
     supported: 'upload',
     protocol: 'swarm',
-  },
-  BLOCKFROST_TOKEN: {
-    name: 'Blockfrost',
-    upload: pinOnBlockfrost,
-    status: statusOnBlockfrost,
-    unpin: unpinOnBlockfrost,
-    supported: 'pin',
-    protocol: 'ipfs',
   },
   ALEPH_TOKEN: {
     name: 'Aleph',
