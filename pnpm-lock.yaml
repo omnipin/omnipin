@@ -170,20 +170,20 @@ importers:
         specifier: ^2.6.9
         version: 2.6.9
       '@ipld/car':
-        specifier: ^5.4.2
-        version: 5.4.7
+        specifier: ^6.2.1
+        version: 6.2.1
       '@ipld/dag-pb':
         specifier: ^4.1.7
         version: 4.1.7
       '@jsr/omnipin__foc':
-        specifier: ^0.0.20
-        version: 0.0.20(typescript@7.0.2)
+        specifier: ^0.0.21
+        version: 0.0.21(typescript@7.0.2)
       '@multiformats/murmur3':
         specifier: ^2.2.5
         version: 2.2.8
       '@omnipin/foc':
-        specifier: npm:@jsr/omnipin__foc@0.0.20
-        version: '@jsr/omnipin__foc@0.0.20(typescript@7.0.2)'
+        specifier: npm:@jsr/omnipin__foc@0.0.21
+        version: '@jsr/omnipin__foc@0.0.21(typescript@7.0.2)'
       '@rslib/core':
         specifier: ^1.1.0
         version: 1.1.0(typescript@7.0.2)
@@ -209,8 +209,8 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0
       ipfs-unixfs:
-        specifier: ^13.0.0
-        version: 13.0.0
+        specifier: ^13.1.2
+        version: 13.1.2
       multiformats:
         specifier: ^14.0.0
         version: 14.0.5
@@ -218,8 +218,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0
       ox:
-        specifier: ^0.14.8
-        version: 0.14.36(typescript@7.0.2)
+        specifier: ^1.9.1
+        version: 1.9.1(typescript@7.0.2)
       prool:
         specifier: ^0.3.0
         version: 0.3.0
@@ -241,8 +241,8 @@ importers:
 
 packages:
 
-  '@adraffy/ens-normalize@1.11.1':
-    resolution: {integrity: sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ==}
+  '@adraffy/ens-normalize.ts@1.0.1':
+    resolution: {integrity: sha512-7wvZTCkt4A/beL2KqvUVBftZvyugvqANY74YFkTOLwX4JtsgIBOMGogItvGrd+yOg2ctDkvrZ6+HV0WtsZ6Q9g==}
 
   '@biomejs/biome@2.6.9':
     resolution: {integrity: sha512-RelCBDzTXu4DBU8c35P4iMrDO80SUjW0OgjDA7CT1z3UcCU5IclWTZ2XnMelI4frQL//xg2K2BQxAhcOKxdPQA==}
@@ -322,12 +322,12 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@ipld/car@5.4.7':
-    resolution: {integrity: sha512-fohzeOYlm0vM1kGn48zcyDunamXSJaeM5xt0Fmkp5YJkZzgZyjLbb0DcDK6TDgZWo54btkXNACaXUw2H86Elag==}
+  '@ipld/car@6.2.1':
+    resolution: {integrity: sha512-F6vrUrVeAHNdWC53d5T0ZtzUcM7gQa+9sQZ1MiY71jlz1Af8hK+iqsu4qdLFqDIGnyI+MdMnTX0LOJf6thkWGw==}
     engines: {node: '>=16.0.0', npm: '>=7.0.0'}
 
-  '@ipld/dag-cbor@10.0.2':
-    resolution: {integrity: sha512-1eCD4YMTlkx5i36oQUmeAojLS/wu+XCd1Gs31BA0afk0TaVkhnyMofIAT/pi0wV3HS3/G7QSN/1NibhiksMyZQ==}
+  '@ipld/dag-cbor@11.0.0':
+    resolution: {integrity: sha512-acQ7PkMIvGvEiMr+Fksl1sLgJKXrTiaKWAEmH1OJZKXwPGttuX5W1evOmH89jyF57yzE7/UqGM/pT05bB3348w==}
 
   '@ipld/dag-pb@4.1.7':
     resolution: {integrity: sha512-/i/13trFihjWfDyXlylRwhuYjtzYjvOFw0vlRjYGnZuv7d7MOgA2lV/vRuL5RfeUajM03aZfFLdq4S7cTbbTRg==}
@@ -337,8 +337,8 @@ packages:
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
     engines: {node: '>=18.0.0'}
 
-  '@jsr/omnipin__foc@0.0.20':
-    resolution: {integrity: sha512-sWNtQDHaqfm6VdJ3OYioFTW1TjyqDT8vdlilTRE+5ksMSDiSBxG3HxDyKu2vmp3lLz6eYOU/5Y8NlAa/xV20hg==, tarball: https://npm.jsr.io/~/11/@jsr/omnipin__foc/0.0.20.tgz}
+  '@jsr/omnipin__foc@0.0.21':
+    resolution: {integrity: sha512-PP1VybLwFQ4+LF9RsWGLGlwSzvgn472cA5ZdqOvG3hR56IoOG63zqAH1S5LotcdDkoRI4lCf95B8MS90JHC9+g==, tarball: https://npm.jsr.io/~/11/@jsr/omnipin__foc/0.0.21.tgz}
 
   '@jsr/stauro__filebase-upload@1.1.0':
     resolution: {integrity: sha512-sL/X/ojlbg83pv3RmyKGfRyZ16RAFnDVXuOK1iNNrKyaqcvb0iqKk3E5TYrXvls2305RNUxq+xpzc0vz0+QQ2g==, tarball: https://npm.jsr.io/~/11/@jsr/stauro__filebase-upload/1.1.0.tgz}
@@ -353,20 +353,32 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
 
-  '@noble/ciphers@1.3.0':
-    resolution: {integrity: sha512-2I0gnIVPtfnMw9ee9h1dJG7tp81+8Ob3OJb3Mv37rx5L40/b0i7djjCVvGOVqc9AEIQyvyu1i6ypKdFw8R8gQw==}
-    engines: {node: ^14.21.3 || >=16}
+  '@noble/ciphers@2.2.0':
+    resolution: {integrity: sha512-Z6pjIZ/8IJcCGzb2S/0Px5J81yij85xASuk1teLNeg75bfT07MV3a/O2Mtn1I2se43k3lkVEcFaR10N4cgQcZA==}
+    engines: {node: '>= 20.19.0'}
 
-  '@noble/curves@1.9.1':
-    resolution: {integrity: sha512-k11yZxZg+t+gWvBbIswW0yoJlu8cHOC7dhunwOzoWH/mXGBiYyR4YY6hAEK/3EUs4UpB8la1RfdRpeGsFHkWsA==}
-    engines: {node: ^14.21.3 || >=16}
+  '@noble/ciphers@2.4.0':
+    resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
+    engines: {node: '>= 20.19.0'}
 
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
-    engines: {node: ^14.21.3 || >=16}
+  '@noble/curves@2.2.0':
+    resolution: {integrity: sha512-T/BoHgFXirb0ENSPBquzX0rcjXeM6Lo892a2jlYJkqk83LqZx0l1Of7DzlKJ6jkpvMrkHSnAcgb5JegL8SeIkQ==}
+    engines: {node: '>= 20.19.0'}
 
-  '@noble/hashes@2.3.0':
-    resolution: {integrity: sha512-oN+QwyX7VSHotibwubG3kpzbwKrfnyR6OOO+3Nk/53ADL7FmgHHz4TgrbaYKvvOw09u6QTx0oiH1cNCIOuN0CQ==}
+  '@noble/curves@2.4.0':
+    resolution: {integrity: sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.2.0':
+    resolution: {integrity: sha512-IYqDGiTXab6FniAgnSdZwgWbomxpy9FtYvLKs7wCUs2a8RkITG+DFGO1DM9cr+E3/RgADRpFjrKVaJ1z6sjtEg==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/post-quantum@0.6.1':
+    resolution: {integrity: sha512-+pormrDZwjRw05U8ADK4JpHejo87+gBd+muRBB/ozztH5yhDLMDF4jHQWN3NQQAsu1zBNPWTG0ZwVI0CR29H0A==}
     engines: {node: '>= 20.19.0'}
 
   '@rsbuild/core@2.3.7':
@@ -484,14 +496,14 @@ packages:
       '@swc/helpers':
         optional: true
 
-  '@scure/base@1.2.6':
-    resolution: {integrity: sha512-g/nm5FgUa//MCj1gV09zTJTaM6KBAHqLN907YVQqf7zC49+DcO4B1so4ZX07Ef10Twr6nuqYEH9GEggFXA4Fmg==}
+  '@scure/base@2.4.0':
+    resolution: {integrity: sha512-thZ1TuJwFwBblOhgsjDKvvGirBxNp+wSvY/DR6tJBJOTDhdAAcHJ8Vbr2eFnqaxeca4+t0i9KBf+uHYGWwZORg==}
 
-  '@scure/bip32@1.7.0':
-    resolution: {integrity: sha512-E4FFX/N3f4B80AKWp5dP6ow+flD1LQZo/w8UnLGYZO674jS6YnYeepycOOksv+vLPSpgN35wgKgy+ybfTb2SMw==}
+  '@scure/bip32@2.4.0':
+    resolution: {integrity: sha512-i3DS0CptAocyvqE4n3SUkpzeQK4vJMFwWLofTwRiiKo2aWojBOfyMCgfKw9HVpO6fSY5AK86sHS/Uzn8kK9Few==}
 
-  '@scure/bip39@1.6.0':
-    resolution: {integrity: sha512-+lF0BbLiJNwVlev4eKelw1WWLaiKXw7sSl8T6FvBlWkdX+94aGJ4o8XjUdlyhTCjd8c+B3KT3JfS8P0bLRNU6A==}
+  '@scure/bip39@2.4.0':
+    resolution: {integrity: sha512-82dxFbZUYboyOf0AXiydsQrFQ5Q4h9mX+O2UkE91ROYmsc0BKMGZLwDmy96Jpa2+vrtoxomjUhy1RPIgH/r2nA==}
 
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
@@ -743,8 +755,8 @@ packages:
   abort-error@1.0.2:
     resolution: {integrity: sha512-lVgvB2NyPLqbXXhVmXcYFTC1x5K7CiVdPgdY7LGgFQWC8506oN01sPN3i9cl9ynuwF4iJ0TS9exnR7cZ9FuX4w==}
 
-  cborg@6.1.1:
-    resolution: {integrity: sha512-Ci8+V1OMFtqea8EXicsATqV+3kEqCGXCicM+5MEzpKTxqy58WMzhJUjtUqAjfWpKPZ0wpG8F+u5mC8Xy/0Zevg==}
+  cborg@7.0.0:
+    resolution: {integrity: sha512-YYXJ+ozY26INm46oz2P+iOww/LhrfgPz2CuHaskDcitt0rKyh6LlWhNCfMlxxcdD+k7m0TspkRvcPPXAGYzZ8w==}
     hasBin: true
 
   change-case@5.4.4:
@@ -815,8 +827,8 @@ packages:
   interface-store@8.0.0:
     resolution: {integrity: sha512-e2+s3EEROzM+Wlas4hU3zveTUscvVMf1BOvdsJfpzFm19SoEXLVadpACjWOnM491HqGpvtfFnevyiaN8W+I6Eg==}
 
-  ipfs-unixfs@13.0.0:
-    resolution: {integrity: sha512-5Q9fw95zKA0h/LxRVkQDfp+5lRaDD6i4fzXt70f38b0CRkrbhuj2eUXDjEohfBwBeWcB7UJPW5DzAmgoSNEb8A==}
+  ipfs-unixfs@13.1.2:
+    resolution: {integrity: sha512-N8LDphmWAEQbRXu35l4iOXrFbBGmYl0o1PKw9kxsp1dcOHG+CCLdF68gt6jREObFsC48VXm4fbgNXIfoNUIcuA==}
 
   is-plain-obj@4.1.0:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
@@ -853,6 +865,9 @@ packages:
   multiformats@14.0.5:
     resolution: {integrity: sha512-vbIm83F2yZ1pWJGS0yl0ysracIvv56LtbrIyiIQHoLdYDJOMoLfVFsXhh9DUH4SFdkdkFhucyWniihsNzVEjkQ==}
 
+  multiformats@14.0.8:
+    resolution: {integrity: sha512-zIqvA0fi/y9lFJhC0IysGlXKMBB3CDDi2Ppp8NWiR85dwRhyl54rVK8ZtjfeNz/f1tdq+aZSFIF5aRGpDjZ6Bw==}
+
   nanospinner@1.2.2:
     resolution: {integrity: sha512-Zt/AmG6qRU3e+WnzGGLuMCEAO/dAu45stNbHY223tUxldaDAeE+FxSPsd9Q+j+paejmm0ZbrNVs5Sraqy3dRxA==}
 
@@ -863,8 +878,8 @@ packages:
     resolution: {integrity: sha512-9qny7Z9DsQU8Ou39ERsPU4OZQlSTP47ShQzuKZ6PRXpYLtIFgl/DEBYEXKlvcEa+9tHVcK8CF81Y2V72qaZhWA==}
     engines: {node: '>=18'}
 
-  ox@0.14.36:
-    resolution: {integrity: sha512-/7fT2bOKONNMxdyIBm/HGn/QR3qnxEq2xU3zK6fVhb179qK0ZaYE8BWdD+IRObxQoJZFpK6jxBzsK5NWCOS2fA==}
+  ox@1.9.1:
+    resolution: {integrity: sha512-2BEH77h+zFXyqQD8kvuPkYL34SZvy/Ol4EtClR3Q8A4KMw355xPXp6u3UQ8xhlb3NH8PTdKf0MllJCYGei6yuw==}
     peerDependencies:
       typescript: '>=5.4.0'
     peerDependenciesMeta:
@@ -906,8 +921,8 @@ packages:
       testcontainers:
         optional: true
 
-  protons-runtime@7.0.0:
-    resolution: {integrity: sha512-r/e72006xoVND4Uvf1aIs4OQOkJaASBU3ip4DzOWAktoKAkTiOYqKoS3TYMBm8HnnYU8+h0uEzr5gIRwk/pmTg==}
+  protons-runtime@8.0.2:
+    resolution: {integrity: sha512-RzXCCgmKls60jsoRbeb2RtbnDTxOqIbL+yupOcpI00IannJRw3H1iFdD5rsX6nGpHtP5Sqc9yKgOg9CJRK93eg==}
 
   requires-port@1.0.0:
     resolution: {integrity: sha512-KigOCHcocU3XODJxsu8i/j8T9tzT4adHiecwORRQ0ZZFcp7ahwXuRU1m+yuO90C5ZUyGeGfocHDI14M3L3yDAQ==}
@@ -1001,9 +1016,12 @@ packages:
     resolution: {integrity: sha512-xYqdZFUK/VYazNl/oCDYN+3WloWQwMfZxBoiNt6qNyk+xfOdi598muWE42rNZFp1kNOiqW936q5RhUdnpqElSg==}
     engines: {node: '>=18'}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
-  '@adraffy/ens-normalize@1.11.1': {}
+  '@adraffy/ens-normalize.ts@1.0.1': {}
 
   '@biomejs/biome@2.6.9':
     optionalDependencies:
@@ -1064,16 +1082,16 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@ipld/car@5.4.7':
+  '@ipld/car@6.2.1':
     dependencies:
-      '@ipld/dag-cbor': 10.0.2
-      cborg: 6.1.1
+      '@ipld/dag-cbor': 11.0.0
+      cborg: 7.0.0
       multiformats: 14.0.5
       varint: 6.0.0
 
-  '@ipld/dag-cbor@10.0.2':
+  '@ipld/dag-cbor@11.0.0':
     dependencies:
-      cborg: 6.1.1
+      cborg: 7.0.0
       multiformats: 14.0.5
 
   '@ipld/dag-pb@4.1.7':
@@ -1084,15 +1102,14 @@ snapshots:
     dependencies:
       minipass: 7.1.3
 
-  '@jsr/omnipin__foc@0.0.20(typescript@7.0.2)':
+  '@jsr/omnipin__foc@0.0.21(typescript@7.0.2)':
     dependencies:
-      '@noble/hashes': 2.3.0
-      multiformats: 14.0.5
-      ox: 0.14.36(typescript@7.0.2)
+      '@noble/hashes': 2.4.0
+      multiformats: 14.0.8
+      ox: 1.9.1(typescript@7.0.2)
       varint: 6.0.0
     transitivePeerDependencies:
       - typescript
-      - zod
 
   '@jsr/stauro__filebase-upload@1.1.0':
     dependencies:
@@ -1109,15 +1126,27 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
-  '@noble/ciphers@1.3.0': {}
+  '@noble/ciphers@2.2.0': {}
 
-  '@noble/curves@1.9.1':
+  '@noble/ciphers@2.4.0': {}
+
+  '@noble/curves@2.2.0':
     dependencies:
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 2.2.0
 
-  '@noble/hashes@1.8.0': {}
+  '@noble/curves@2.4.0':
+    dependencies:
+      '@noble/hashes': 2.4.0
 
-  '@noble/hashes@2.3.0': {}
+  '@noble/hashes@2.2.0': {}
+
+  '@noble/hashes@2.4.0': {}
+
+  '@noble/post-quantum@0.6.1':
+    dependencies:
+      '@noble/ciphers': 2.2.0
+      '@noble/curves': 2.2.0
+      '@noble/hashes': 2.2.0
 
   '@rsbuild/core@2.3.7':
     dependencies:
@@ -1206,18 +1235,17 @@ snapshots:
     optionalDependencies:
       '@swc/helpers': 0.5.24
 
-  '@scure/base@1.2.6': {}
+  '@scure/base@2.4.0': {}
 
-  '@scure/bip32@1.7.0':
+  '@scure/bip32@2.4.0':
     dependencies:
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/base': 1.2.6
+      '@noble/curves': 2.4.0
+      '@noble/hashes': 2.4.0
+      '@scure/base': 2.4.0
 
-  '@scure/bip39@1.6.0':
+  '@scure/bip39@2.4.0':
     dependencies:
-      '@noble/hashes': 1.8.0
-      '@scure/base': 1.2.6
+      '@noble/hashes': 2.4.0
 
   '@sec-ant/readable-stream@0.4.1': {}
 
@@ -1367,13 +1395,14 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  abitype@1.3.0(typescript@7.0.2):
+  abitype@1.3.0(typescript@7.0.2)(zod@4.6.7):
     optionalDependencies:
       typescript: 7.0.2
+      zod: 4.6.7
 
   abort-error@1.0.2: {}
 
-  cborg@6.1.1: {}
+  cborg@7.0.0: {}
 
   change-case@5.4.4: {}
 
@@ -1445,10 +1474,11 @@ snapshots:
     dependencies:
       abort-error: 1.0.2
 
-  ipfs-unixfs@13.0.0:
+  ipfs-unixfs@13.1.2:
     dependencies:
-      protons-runtime: 7.0.0
+      protons-runtime: 8.0.2
       uint8arraylist: 3.0.2
+      uint8arrays: 6.1.1
 
   is-plain-obj@4.1.0: {}
 
@@ -1470,6 +1500,8 @@ snapshots:
 
   multiformats@14.0.5: {}
 
+  multiformats@14.0.8: {}
+
   nanospinner@1.2.2:
     dependencies:
       picocolors: 1.1.1
@@ -1481,20 +1513,20 @@ snapshots:
       path-key: 4.0.0
       unicorn-magic: 0.3.0
 
-  ox@0.14.36(typescript@7.0.2):
+  ox@1.9.1(typescript@7.0.2):
     dependencies:
-      '@adraffy/ens-normalize': 1.11.1
-      '@noble/ciphers': 1.3.0
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
-      abitype: 1.3.0(typescript@7.0.2)
+      '@adraffy/ens-normalize.ts': 1.0.1
+      '@noble/ciphers': 2.4.0
+      '@noble/curves': 2.4.0
+      '@noble/hashes': 2.4.0
+      '@noble/post-quantum': 0.6.1
+      '@scure/bip32': 2.4.0
+      '@scure/bip39': 2.4.0
+      abitype: 1.3.0(typescript@7.0.2)(zod@4.6.7)
       eventemitter3: 5.0.1
+      zod: 4.6.7
     optionalDependencies:
       typescript: 7.0.2
-    transitivePeerDependencies:
-      - zod
 
   parse-ms@4.0.0: {}
 
@@ -1521,7 +1553,7 @@ snapshots:
     transitivePeerDependencies:
       - debug
 
-  protons-runtime@7.0.0:
+  protons-runtime@8.0.2:
     dependencies:
       uint8-varint: 3.0.0
       uint8arraylist: 3.0.2
@@ -1625,3 +1657,5 @@ snapshots:
   yallist@5.0.0: {}
 
   yoctocolors@2.2.0: {}
+
+  zod@4.6.7: {}

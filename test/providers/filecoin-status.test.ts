@@ -64,12 +64,12 @@ const stubFetch = ({
   >,
 }) => {
   const calls: string[] = []
-  globalThis.fetch = (async (input: RequestInfo | URL) => {
-    // ox's RpcTransport calls fetch with a single Request object.
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    // ox's RpcTransport calls fetch(url, init) with a JSON string body.
     const url = input instanceof Request ? input.url : input.toString()
 
-    if (input instanceof Request && input.method === 'POST') {
-      const body = JSON.parse(await input.text())
+    if (init?.method === 'POST') {
+      const body = JSON.parse(init.body as string)
       return Response.json({
         jsonrpc: '2.0',
         id: body.id,

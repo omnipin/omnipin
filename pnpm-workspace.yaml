@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@jsr/omnipin__foc@0.0.21'
