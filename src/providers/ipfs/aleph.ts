@@ -1,7 +1,7 @@
 import { fromPublicKey } from 'ox/Address'
 import * as Hash from 'ox/Hash'
 import type { Hex } from 'ox/Hex'
-import { fromNumber, fromString } from 'ox/Hex'
+import { fromString } from 'ox/Hex'
 import { getSignPayload } from 'ox/PersonalMessage'
 import { getPublicKey, sign } from 'ox/Secp256k1'
 import { DeployError } from '../../errors.js'
@@ -22,8 +22,8 @@ type Chain = 'ETH' | 'AVAX' | 'BASE'
  */
 const signVerificationBuffer = (privateKey: Hex, buffer: string): Hex => {
   const sig = sign({ privateKey, payload: getSignPayload(fromString(buffer)) })
-  const r = fromNumber(sig.r, { size: 32 }).slice(2)
-  const s = fromNumber(sig.s, { size: 32 }).slice(2)
+  const r = sig.r.slice(2)
+  const s = sig.s.slice(2)
   const v = (27 + sig.yParity).toString(16).padStart(2, '0')
   return `0x${r}${s}${v}`
 }
