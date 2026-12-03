@@ -52,8 +52,8 @@ export const unpinAction = async ({
         verbose,
         baseURL: apiTokens.get('SPEC_URL'),
       })
-      // Not every provider signals failure by throwing — Blockfrost, for one,
-      // resolves with `success: false` when the pin was not actually removed.
+      // Not every provider signals failure by throwing — some resolve with
+      // `success: false` when the pin was not actually removed.
       // Treating that as a success reported a clean unpin for a CID that is
       // still pinned.
       if (result && !result.success) {

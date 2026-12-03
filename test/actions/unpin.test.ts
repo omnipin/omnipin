@@ -46,7 +46,7 @@ describe('unpin action', () => {
   })
 
   // Regression: the `{ success }` return was discarded, so a provider that
-  // resolves with `success: false` (Blockfrost does this instead of throwing)
+  // resolves with `success: false` instead of throwing
   // was reported as "Unpinned on X" and counted as a success.
   it('treats a resolved success:false as a failure', async () => {
     const name = register('TEST_FALSE_TOKEN', 'TestFalse', async () => ({
