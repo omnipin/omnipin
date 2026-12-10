@@ -28,4 +28,4 @@ jobs:
       - name: Coveralls
         uses: coverallsapp/github-action@v2
         with:
-          file: packages/cli/coverage/lcov.info
+          files: packages/core/coverage/lcov.info packages/cli/coverage/lcov.info
