@@ -1,0 +1,73 @@
+{
+  "name": "omnipin",
+  "version": "4.0.4",
+  "author": "v1rtl <hi@v1rtl.site>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omnipin/omnipin.git",
+    "directory": "packages/cli"
+  },
+  "devDependencies": {
+    "@ipld/car": "^6.2.1",
+    "@ipld/dag-pb": "^4.1.7",
+    "@jsr/omnipin__foc": "^0.0.21",
+    "@multiformats/murmur3": "^2.2.5",
+    "@omnipin/foc": "npm:@jsr/omnipin__foc@0.0.21",
+    "@rslib/core": "^1.1.0",
+    "@size-limit/file": "^14.3.0",
+    "@stauro/filebase-upload": "npm:@jsr/stauro__filebase-upload",
+    "@types/node": "^26.2.0",
+    "@types/varint": "^6.0.3",
+    "hamt-sharding": "^3.0.8",
+    "interface-blockstore": "^7.0.1",
+    "interface-store": "^8.0.0",
+    "ipfs-unixfs": "^13.1.2",
+    "multiformats": "^14.0.0",
+    "nanotar": "^0.3.0",
+    "ox": "^1.9.1",
+    "prool": "^0.3.0",
+    "size-limit": "^14.3.0",
+    "spektr": "^0.2.0",
+    "tinyglobby": "^0.2.15",
+    "typescript": "^7.0.2",
+    "varint": "^6.0.0"
+  },
+  "bin": {
+    "omnipin": "dist/index.js"
+  },
+  "description": "🌸 Self-custodial decentralized deployments",
+  "engineStrict": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/omnipin/omnipin",
+  "keywords": [
+    "ipfs",
+    "filecoin",
+    "deploy",
+    "cli"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "build": "rslib",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "prepublishOnly": "pnpm build && size-limit",
+    "types": "tsc --noEmit",
+    "test": "node --experimental-test-module-mocks --import ./test/register.ts --test 'test/**/*.test.ts'",
+    "test:report": "mkdir -p coverage && node --experimental-test-module-mocks --import ./test/register.ts --test --experimental-test-coverage --test-coverage-include='src/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'test/**/*.test.ts'",
+    "test:e2e": "node --import ./test/register.ts --test 'e2e/**/*.test.ts'"
+  },
+  "size-limit": [
+    {
+      "path": "dist/index.js",
+      "limit": "1MB",
+      "brotli": false
+    }
+  ],
+  "type": "module"
+}

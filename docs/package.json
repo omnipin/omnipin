@@ -5,10 +5,11 @@
     "vitepress-plugin-llms": "^1.12.2",
     "vitepress-plugin-mermaid": "^2.0.17"
   },
-  "packageManager": "pnpm@12.11.2",
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",
     "docs:preview": "vitepress preview"
-  }
+  },
+  "name": "docs",
+  "private": true
 }

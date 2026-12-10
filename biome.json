@@ -9,10 +9,9 @@
     "ignoreUnknown": false,
     "includes": [
       "docs/**/*.{md,ts,tsx,mts,css}",
-      "src/**/*.ts",
-      "test/**/*.ts",
-      "rslib.config.ts",
-      "scripts/*.ts",
+      "packages/*/src/**/*.ts",
+      "packages/*/test/**/*.ts",
+      "packages/*/*.config.ts",
       "biome.json"
     ]
   },

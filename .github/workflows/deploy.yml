@@ -23,7 +23,6 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           runtime: node@22
-          working-directory: docs
 
       - name: Start the hoverfly daemon
         env:
@@ -38,8 +37,7 @@ jobs:
             > /tmp/hoverfly.log 2>&1 &
 
       - name: Build website
-        working-directory: docs
-        run: pnpm docs:build
+        run: pnpm --filter docs docs:build
 
       - name: Deploy
         env:
