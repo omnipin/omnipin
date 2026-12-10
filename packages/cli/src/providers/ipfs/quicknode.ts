@@ -1,13 +1,13 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError, UploadNotSupportedError } from '../../errors.js'
 import type { UploadFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 
 const providerName = 'QuickNode'
 
 export const pinOnQuicknode: UploadFunction = async ({
   first,
   token,
-  verbose,
+  ctx = silentContext,
   name = '',
   ...args
 }) => {
@@ -25,7 +25,7 @@ export const pinOnQuicknode: UploadFunction = async ({
     }),
   })
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   const json = await res.json()
   if (!res.ok) throw new DeployError(providerName, json.message)

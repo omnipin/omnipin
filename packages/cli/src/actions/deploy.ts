@@ -8,7 +8,7 @@ import {
   parseTokensFromEnv,
   tokensToProviderNames,
 } from '../utils/env.js'
-import { deployMessage, logger } from '../utils/logger.js'
+import { createCliContext, deployMessage, logger } from '../utils/logger.js'
 import { dnsLinkAction } from './dnslink.js'
 import { type EnsActionArgs, ensAction } from './ens.js'
 import { type PackActionArgs, packAction } from './pack.js'
@@ -123,7 +123,7 @@ export const deployAction = async ({
             auth: {
               token: apiTokens.get(findEnvVarProviderName(provider.name)),
             },
-            verbose,
+            ctx: createCliContext({ verbose }),
             baseURL: apiTokens.get('SPEC_URL'),
 
             // Filecoin: PDP lookups are keyed by the piece CID, which is
@@ -172,7 +172,7 @@ export const deployAction = async ({
         const result = await provider.upload({
           bytes,
           token: apiTokens.get(envVar)!,
-          verbose,
+          ctx: createCliContext({ verbose }),
           name: '',
           first: true,
           beeURL: apiTokens.get('BEE_URL'),
@@ -253,7 +253,7 @@ export const deployAction = async ({
           bucketName,
           cid,
           first: provider === uploader,
-          verbose,
+          ctx: createCliContext({ verbose }),
           baseURL: apiTokens.get('SPEC_URL'),
           size,
 
@@ -263,6 +263,9 @@ export const deployAction = async ({
           pieceCid,
           filecoinChain,
           filecoinForceNewDataset,
+          findPieceTimeoutMs: parseNumber(
+            apiTokens.get('FILECOIN_FINDPIECE_TIMEOUT_MS'),
+          ),
         })
       } catch (e) {
         if (strict) throw e

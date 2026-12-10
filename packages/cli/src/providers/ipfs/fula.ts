@@ -1,10 +1,10 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError } from '../../errors.js'
 import type {
   StatusFunction,
   UnpinFunction,
   UploadFunction,
 } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 import { specPin, specStatus, specUnpin } from './spec.js'
 
 const providerName = 'Fula'
@@ -29,7 +29,7 @@ export const uploadOnFula: UploadFunction = async ({
   bytes,
   name,
   token,
-  verbose,
+  ctx = silentContext,
   first,
   cid,
 }) => {
@@ -52,7 +52,7 @@ export const uploadOnFula: UploadFunction = async ({
       body: fd,
     })
 
-    if (verbose) logger.request('POST', res.url, res.status)
+    emitRequest(ctx, 'POST', res)
 
     const json = await res.json()
 
@@ -67,7 +67,7 @@ export const uploadOnFula: UploadFunction = async ({
     cid,
     name,
     token,
-    verbose,
+    ctx,
     providerName,
     baseURL,
   })

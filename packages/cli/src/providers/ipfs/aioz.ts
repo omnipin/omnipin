@@ -1,3 +1,4 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError, UploadNotSupportedError } from '../../errors.js'
 import type { UploadFunction } from '../../types.js'
 
@@ -6,7 +7,7 @@ const providerName = 'AIOZ'
 export const pinOnAioz: UploadFunction = async ({
   first,
   token,
-  verbose,
+  ctx = silentContext,
   name = '',
   cid,
 }) => {
@@ -34,6 +35,8 @@ export const pinOnAioz: UploadFunction = async ({
       },
     }),
   })
+
+  emitRequest(ctx, 'POST', res)
 
   const json = await res.json()
 

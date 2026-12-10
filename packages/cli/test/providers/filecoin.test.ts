@@ -3,7 +3,7 @@ import { randomPrivateKey } from 'ox/Secp256k1'
 import { MissingKeyError, packCAR, walk } from '../../src/index.js'
 import { uploadToFilecoin } from '../../src/providers/ipfs/filecoin.js'
 
-const [size, files] = await walk('./dist', false)
+const [size, files] = await walk('./dist')
 const car = await packCAR(files, 'test.car')
 
 describe('Filecoin', () => {

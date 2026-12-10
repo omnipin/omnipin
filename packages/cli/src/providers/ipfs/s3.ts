@@ -1,7 +1,7 @@
 import { uploadCar } from '@stauro/filebase-upload'
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError } from '../../errors.js'
 import type { UploadArgs } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 
 export const uploadOnS3 = async ({
   name,
@@ -10,7 +10,7 @@ export const uploadOnS3 = async ({
   bucketName,
   apiUrl,
   providerName,
-  verbose,
+  ctx = silentContext,
 }: Omit<
   UploadArgs<{
     providerName: string
@@ -29,7 +29,7 @@ export const uploadOnS3 = async ({
 
   if (!res.ok) throw new DeployError(providerName, text)
 
-  if (verbose) logger.request('PUT', res.url, res.status)
+  emitRequest(ctx, 'PUT', res)
 
   return res
 }

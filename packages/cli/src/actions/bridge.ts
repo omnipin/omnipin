@@ -12,7 +12,7 @@ import {
   isSourceChainKey as isFilecoinSourceChainKey,
 } from '../utils/filecoin-bridge.js'
 import { stringifyJson } from '../utils/json.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 
 export type BridgeActionArgs = Partial<{
   provider: string
@@ -65,7 +65,7 @@ export const bridgeAction = async ({
       fromChain,
       amountWei,
       to: options.to,
-      verbose: options.verbose,
+      ctx: createCliContext({ verbose: options.verbose }),
       sourceRpcUrl: options['rpc-url'],
       aiozRpcUrl: options['aioz-rpc-url'],
     })
@@ -112,7 +112,8 @@ export const bridgeAction = async ({
       filRatio,
       slippage,
       sourceRpcUrl: options['rpc-url'],
-      verbose: options.verbose,
+      integratorId: process.env.OMNIPIN_SQUID_INTEGRATOR_ID,
+      ctx: createCliContext({ verbose: options.verbose }),
     })
 
     if (options.verbose) {

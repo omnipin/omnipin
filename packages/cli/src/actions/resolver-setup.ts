@@ -25,7 +25,7 @@ import {
   ROLE_SET_CONTENTHASH_ADMIN,
 } from '../utils/ens/permissioned-resolver.js'
 import { chainToRpcUrl, type EnsName } from '../utils/ens.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 import {
   type EIP3770Address,
   getEip3770Address,
@@ -305,6 +305,7 @@ export const resolverSetupAction = async ({
       to: transaction.to,
       data: transaction.data,
       from: admin,
+      ctx: createCliContext({ verbose }),
     })
     logger.info(
       `Transaction pending: ${chain.blockExplorers.default.url}/tx/${hash}`,

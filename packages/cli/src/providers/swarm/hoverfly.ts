@@ -1,3 +1,4 @@
+import { silentContext } from '../../context.js'
 import { DeployError, PinningNotSupportedError } from '../../errors.js'
 import type { UploadFunction } from '../../types.js'
 import { addressFromPrivateKey } from '../../utils/address.js'
@@ -5,7 +6,6 @@ import {
   callDaemon,
   DEFAULT_HOVERFLY_SOCKET,
 } from '../../utils/hoverfly-daemon.js'
-import { logger } from '../../utils/logger.js'
 import { referenceToCIDString, resolveBatch } from '../../utils/swarm.js'
 
 const providerName = 'Hoverfly'
@@ -29,7 +29,7 @@ export const uploadOnHoverfly: UploadFunction<{
   skipOwnerCheck?: boolean
 }> = async ({
   token,
-  verbose,
+  ctx = silentContext,
   first,
   key,
   nonce,
@@ -76,10 +76,9 @@ export const uploadOnHoverfly: UploadFunction<{
       const info = await resolveBatch(batch, rpcUrl)
       batchDepth = info.depth
       batchImmutable = info.immutable
-      if (verbose)
-        logger.info(
-          `${providerName}: batch depth ${info.depth}${info.immutable ? ' (immutable)' : ''}`,
-        )
+      ctx.logger.debug(
+        `${providerName}: batch depth ${info.depth}${info.immutable ? ' (immutable)' : ''}`,
+      )
 
       // A key that doesn't own the batch produces stamps bee rejects
       // ("could not push chunk") — fail fast instead of retrying forever.
@@ -92,11 +91,11 @@ export const uploadOnHoverfly: UploadFunction<{
           )
         }
       }
-    } else if (verbose) {
-      logger.info(`${providerName}: batch depth ${batchDepth} (from env)`)
+    } else {
+      ctx.logger.debug(`${providerName}: batch depth ${batchDepth} (from env)`)
     }
 
-    if (verbose) logger.info(`${providerName}: uploading via ${socketPath}…`)
+    ctx.logger.debug(`${providerName}: uploading via ${socketPath}…`)
     const startedAt = Date.now()
     let lastReported = 0
     const resp = await callDaemon(
@@ -125,13 +124,18 @@ export const uploadOnHoverfly: UploadFunction<{
         redundancy: redundancy ?? null,
       },
       (done, total) => {
-        if (!verbose) return
+        ctx.emit({
+          type: 'upload:progress',
+          provider: providerName,
+          done,
+          total,
+        })
         // Throttle: the daemon reports per chunk, uploads have thousands.
         if (done - lastReported < 10 && done !== total) return
         lastReported = done
         const pct = total > 0 ? Math.round((done / total) * 100) : 0
         const secs = Math.round((Date.now() - startedAt) / 1000)
-        logger.info(
+        ctx.logger.debug(
           `${providerName}: ${done}/${total} chunks (${pct}%) — ${secs}s`,
         )
       },

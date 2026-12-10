@@ -45,7 +45,7 @@ describe('Fula', () => {
       skip: !hasToken,
       timeout: 60_000,
     }, async () => {
-      const [size, files] = await walk('./dist', false)
+      const [size, files] = await walk('./dist')
       const car = await packCAR(files, 'test')
 
       const { cid } = await uploadOnFula({

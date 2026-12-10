@@ -1,6 +1,6 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError, PinningNotSupportedError } from '../../errors.js'
 import type { UploadFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 import { referenceToCIDString } from '../../utils/swarm.js'
 
 const providerName = 'Swarmy'
@@ -8,7 +8,7 @@ const providerName = 'Swarmy'
 export const uploadOnSwarmy: UploadFunction = async ({
   token,
   bytes,
-  verbose,
+  ctx = silentContext,
   first,
 }) => {
   if (!first) throw new PinningNotSupportedError(providerName)
@@ -24,7 +24,7 @@ export const uploadOnSwarmy: UploadFunction = async ({
 
   const json = await res.json()
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   if (!res.ok) {
     throw new DeployError(providerName, json.message)

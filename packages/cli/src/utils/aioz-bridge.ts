@@ -5,8 +5,8 @@ import type { Hex } from 'ox/Hex'
 import * as Provider from 'ox/Provider'
 import { fromHttp } from 'ox/RpcTransport'
 import { getPublicKey } from 'ox/Secp256k1'
+import { type Context, silentContext } from '../context.js'
 import { setTimeout } from '../deps.js'
-import { logger } from './logger.js'
 import {
   estimateGas,
   getBalance,
@@ -162,7 +162,7 @@ export const pollSwapStatus = async ({
         )
       }
     } catch (e) {
-      // Network blip — log on verbose, keep polling
+      // Network blip — keep polling
       if (attempt > warmupAttempts) throw e
     }
 
@@ -190,7 +190,7 @@ export const bridgeAioz = async ({
   fromChain,
   amountWei,
   to,
-  verbose,
+  ctx = silentContext,
   sourceRpcUrl,
   aiozRpcUrl,
 }: {
@@ -199,7 +199,7 @@ export const bridgeAioz = async ({
   amountWei: bigint
   /** Destination address on AIOZ mainnet. Defaults to the signer's address. */
   to?: Address
-  verbose?: boolean
+  ctx?: Context
   sourceRpcUrl?: string
   aiozRpcUrl?: string
 }): Promise<{
@@ -218,7 +218,7 @@ export const bridgeAioz = async ({
     throw new Error(`Chain ${fromChain} has no AIOZ token mapping`)
   }
 
-  logger.start(
+  ctx.logger.start(
     `Bridge to AIOZ Network: ${amountWei} (wei) AIOZ from ${sourceChain.name} → ${destination}`,
   )
 
@@ -241,7 +241,7 @@ export const bridgeAioz = async ({
     to: 'aioz',
   })
 
-  if (verbose) logger.info(`Bridge pool: ${pool}`)
+  ctx.logger.debug(`Bridge pool: ${pool}`)
 
   // 2. Send the ERC-20/BEP-20 transfer on the source chain.
   const sourceTransport = fromHttp(sourceRpcUrl ?? sourceChain.rpc)
@@ -256,31 +256,35 @@ export const bridgeAioz = async ({
     to: sourceChain.aiozToken,
     data: transferData,
     from: signer,
+    ctx,
   })) as Hex
 
-  logger.info(`Source tx submitted: ${sourceChain.explorer}/tx/${srcTxHash}`)
+  ctx.logger.info(
+    `Source tx submitted: ${sourceChain.explorer}/tx/${srcTxHash}`,
+  )
 
   await waitForTransaction(sourceProvider, srcTxHash)
-  logger.success('Source tx confirmed')
+  ctx.logger.success('Source tx confirmed')
 
   // 3. Poll the relayer.
-  logger.info('Waiting for AIOZ bridge relayer to credit destination chain…')
+  ctx.logger.info(
+    'Waiting for AIOZ bridge relayer to credit destination chain…',
+  )
   let lastStatus: string | null = null
   const { txOut: bridgeTxOut } = await pollSwapStatus({
     srcTxHash,
     onAttempt: (attempt, status) => {
-      if (!verbose) return
       // Only log when status actually changes — the relayer can take a few
       // minutes to index the source tx, during which status is null. Quiet
       // those repeats; surface real transitions promptly.
       if (status !== lastStatus) {
         lastStatus = status
-        logger.info(`  poll #${attempt}: status=${status ?? 'pending'}`)
+        ctx.logger.debug(`  poll #${attempt}: status=${status ?? 'pending'}`)
       }
     },
   })
 
-  logger.success(
+  ctx.logger.success(
     `Bridge complete. Destination tx: ${
       bridgeTxOut ? `${AIOZ_MAINNET.explorer}/tx/${bridgeTxOut}` : '<unknown>'
     }`,
@@ -288,7 +292,7 @@ export const bridgeAioz = async ({
 
   // 4. Forward on AIOZ mainnet if --to differs from the signer.
   if (!willForward || !aiozProvider) {
-    logger.info('Destination equals signer; no forward step needed')
+    ctx.logger.info('Destination equals signer; no forward step needed')
     return { srcTxHash, bridgeTxOut }
   }
 
@@ -299,10 +303,10 @@ export const bridgeAioz = async ({
     provider: aiozProvider,
     address: signer,
     baseline: aiozBalanceBefore,
-    verbose,
+    ctx,
   })
 
-  if (verbose) logger.info(`Bridge credited ${credited} (wei) native AIOZ`)
+  ctx.logger.debug(`Bridge credited ${credited} (wei) native AIOZ`)
 
   // Estimate gas for the value transfer and reserve enough native AIOZ to
   // pay for it, then forward the credited amount less that reserve.
@@ -320,13 +324,13 @@ export const bridgeAioz = async ({
 
   const forwardAmount = credited - gasReserve
   if (forwardAmount <= 0n) {
-    logger.warn(
+    ctx.logger.warn(
       `Not enough native AIOZ on signer to cover gas + forward (credited=${credited}, gasReserve=${gasReserve}). Leaving funds at signer.`,
     )
     return { srcTxHash, bridgeTxOut }
   }
 
-  logger.info(
+  ctx.logger.info(
     `Forwarding ${forwardAmount} (wei) native AIOZ to ${destination} on ${AIOZ_MAINNET.name} (reserved ${gasReserve} for gas)`,
   )
 
@@ -338,14 +342,15 @@ export const bridgeAioz = async ({
     data: '0x',
     from: signer,
     value: forwardAmount,
+    ctx,
   })) as Hex
 
-  logger.info(
+  ctx.logger.info(
     `Forward tx submitted: ${AIOZ_MAINNET.explorer}/tx/${forwardTxHash}`,
   )
 
   await waitForTransaction(aiozProvider, forwardTxHash)
-  logger.success('Forward tx confirmed')
+  ctx.logger.success('Forward tx confirmed')
 
   return { srcTxHash, bridgeTxOut, forwardTxHash }
 }
@@ -367,20 +372,20 @@ const waitForCredit = async ({
   baseline,
   maxAttempts = 30,
   intervalMs = 2_000,
-  verbose,
+  ctx = silentContext,
 }: {
   provider: Provider.Provider
   address: Address
   baseline: bigint
   maxAttempts?: number
   intervalMs?: number
-  verbose?: boolean
+  ctx?: Context
 }): Promise<bigint> => {
   for (let i = 0; i < maxAttempts; i++) {
     const balance = await getBalance({ provider, address })
     if (balance > baseline) return balance - baseline
-    if (verbose && i % 5 === 0) {
-      logger.info(`Waiting for the bridged AIOZ to land (poll ${i + 1})`)
+    if (i % 5 === 0) {
+      ctx.logger.debug(`Waiting for the bridged AIOZ to land (poll ${i + 1})`)
     }
     await setTimeout(intervalMs)
   }

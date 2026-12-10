@@ -6,7 +6,7 @@ import {
 } from '../errors.js'
 import { findEnvVarProviderName, parseTokensFromEnv } from '../utils/env.js'
 import { assertCID } from '../utils/ipfs.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 import { pinStatus } from '../utils/pin.js'
 
 export const statusAction = async ({
@@ -50,7 +50,7 @@ export const statusAction = async ({
           auth: {
             token: env.get(token),
           },
-          verbose,
+          ctx: createCliContext({ verbose }),
           baseURL: env.get('SPEC_URL'),
 
           // Filecoin: the piece CID cannot be derived from the root CID

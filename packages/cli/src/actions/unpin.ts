@@ -5,7 +5,7 @@ import {
   parseTokensFromEnv,
   tokensToProviderNames,
 } from '../utils/env.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 
 type UnpinActionArgs = Partial<{
   providers: string
@@ -49,7 +49,7 @@ export const unpinAction = async ({
       const result = await provider.unpin?.({
         cid,
         token,
-        verbose,
+        ctx: createCliContext({ verbose }),
         baseURL: apiTokens.get('SPEC_URL'),
       })
       // Not every provider signals failure by throwing — some resolve with

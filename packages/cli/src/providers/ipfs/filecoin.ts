@@ -31,10 +31,10 @@ import { type Address, fromPublicKey } from 'ox/Address'
 import type { Hex } from 'ox/Hex'
 import { getPublicKey } from 'ox/Secp256k1'
 import * as Value from 'ox/Value'
+import { type Context, emitRequest, silentContext } from '../../context.js'
 import { randomInt, setTimeout } from '../../deps.js'
 import { DeployError, MissingKeyError } from '../../errors.js'
 import type { PinStatus, StatusFunction, UploadFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 import {
   sendTransaction,
   simulateTransaction,
@@ -49,7 +49,7 @@ export async function findPiece(
   options: {
     timeoutMs?: number
     pollInterval?: number
-    verbose?: boolean
+    ctx?: Context
   } = {},
 ): Promise<void> {
   // This is an HTTP readiness probe against the SP's PDP server (`/pdp/piece`),
@@ -60,15 +60,12 @@ export async function findPiece(
   //
   // Mirror the upstream Synapse SDK (@filoz/synapse-core RETRY_CONSTANTS):
   // poll every 4s, bounded by a 5-minute wall-clock timeout. Both are
-  // overridable via env for slow SPs / large payloads.
-  const envTimeout = Number(process.env.OMNIPIN_FILECOIN_FINDPIECE_TIMEOUT_MS)
-  const {
-    timeoutMs = Number.isFinite(envTimeout) && envTimeout > 0
-      ? envTimeout
-      : 1000 * 60 * 5,
-    pollInterval = 4000,
-    verbose = false,
-  } = options
+  // overridable for slow SPs / large payloads.
+  const { pollInterval = 4000, ctx = silentContext } = options
+  const timeoutMs =
+    options.timeoutMs && options.timeoutMs > 0
+      ? options.timeoutMs
+      : 1000 * 60 * 5
 
   // Built outside the loop so a malformed provider URL fails fast instead of
   // being retried as if it were a network error.
@@ -88,7 +85,7 @@ export async function findPiece(
           Math.max(1, Math.min(deadline - Date.now(), 30_000)),
         ),
       })
-      if (verbose) logger.request('GET', res.url, res.status)
+      emitRequest(ctx, 'GET', res)
       // Only the status matters; release the body so the connection is freed.
       await res.body?.cancel()
       if (res.ok) return
@@ -96,13 +93,13 @@ export async function findPiece(
       lastError = undefined
     } catch (e) {
       lastError = (e as Error).cause ? `${e}: ${(e as Error).cause}` : String(e)
-      if (verbose) logger.warn(`Polling the SP failed: ${lastError}`)
+      ctx.logger.debug(`Polling the SP failed: ${lastError}`)
     }
 
     attempt++
-    if (verbose && attempt % 5 === 0) {
+    if (attempt % 5 === 0) {
       const elapsed = Math.round((timeoutMs - (deadline - Date.now())) / 1000)
-      logger.info(
+      ctx.logger.debug(
         `Piece ${pieceCid} not yet stored at provider (${elapsed}s elapsed, ~${Math.round(
           timeoutMs / 1000,
         )}s budget); still waiting…`,
@@ -116,7 +113,7 @@ export async function findPiece(
     providerName,
     `Piece not found on provider after ~${Math.round(
       timeoutMs / 1000,
-    )}s. The piece was uploaded but the SP did not confirm it in time; it may still settle. Retry the deploy, or raise OMNIPIN_FILECOIN_FINDPIECE_TIMEOUT_MS.${
+    )}s. The piece was uploaded but the SP did not confirm it in time; it may still settle. Retry the deploy, or raise the findPiece timeout (OMNIPIN_FILECOIN_FINDPIECE_TIMEOUT_MS in the CLI).${
       lastError ? ` Last network error: ${lastError}` : ''
     }`,
   )
@@ -127,6 +124,8 @@ export const uploadToFilecoin: UploadFunction<{
   providerURL?: string
   filecoinChain: 'mainnet' | 'calibration'
   filecoinForceNewDataset?: boolean
+  /** Wall-clock budget for the SP to confirm the piece, in ms. */
+  findPieceTimeoutMs?: number
   token: Hex
 }> = async ({
   providerAddress,
@@ -134,9 +133,10 @@ export const uploadToFilecoin: UploadFunction<{
   cid,
   bytes,
   token: privateKey,
-  verbose,
+  ctx = silentContext,
   filecoinChain = 'mainnet',
   filecoinForceNewDataset,
+  findPieceTimeoutMs,
   size,
 }) => {
   if (!providerAddress && providerURL)
@@ -150,20 +150,17 @@ export const uploadToFilecoin: UploadFunction<{
 
   const balance = await getUSDfcBalance({ address, chain })
 
-  if (verbose) {
-    logger.info(`Payer address: ${address}`)
-    logger.info(`Filecoin chain: ${chain.name}`)
-
-    logger.info(`Wallet USDfc balance: ${Value.format(balance, 18)}`)
-    logger.info('Looking up existing data sets')
-  }
+  ctx.logger.debug(`Payer address: ${address}`)
+  ctx.logger.debug(`Filecoin chain: ${chain.name}`)
+  ctx.logger.debug(`Wallet USDfc balance: ${Value.format(balance, 18)}`)
+  ctx.logger.debug('Looking up existing data sets')
 
   const providerId = await pickProvider({
     chain,
     ...(providerAddress ? { providerAddress } : { address }),
   })
 
-  if (verbose) logger.info(`Filecoin SP ID: ${providerId}`)
+  ctx.logger.debug(`Filecoin SP ID: ${providerId}`)
 
   if (!providerURL) {
     const { serviceURL, address } = await getProviderMetadata({
@@ -176,7 +173,7 @@ export const uploadToFilecoin: UploadFunction<{
 
   const payee = await getProviderPayee({ id: providerId, chain })
 
-  if (verbose) logger.info(`Filecoin SP Payee: ${payee}`)
+  ctx.logger.debug(`Filecoin SP Payee: ${payee}`)
 
   // Buffer CAR bytes once and derive Piece CID
   const carBytes = bytes
@@ -199,15 +196,18 @@ export const uploadToFilecoin: UploadFunction<{
   // read and the on-chain tx that consumes the lockup. With large payloads
   // the upload + SP scheduling alone can exceed 5 epochs, so we hoist the
   // long step ahead of the cost read to keep `addPieces` close to settlement.
-  if (verbose) logger.info('Uploading piece to provider')
+  ctx.logger.debug('Uploading piece to provider')
   await uploadPiece({
     providerURL,
     pieceCid: pieceCid.toString(),
     bytes: carBytes,
   })
 
-  if (verbose) logger.info('Waiting for piece to be stored at provider')
-  await findPiece(providerURL, pieceCid.toString(), { verbose })
+  ctx.logger.debug('Waiting for piece to be stored at provider')
+  await findPiece(providerURL, pieceCid.toString(), {
+    ctx,
+    timeoutMs: findPieceTimeoutMs,
+  })
 
   // Single source of truth for cost / deposit / approval. Mirrors
   // synapse-core's getUploadCosts: includes lockup, runway, debt, and a
@@ -220,26 +220,24 @@ export const uploadToFilecoin: UploadFunction<{
     chain,
   })
 
-  logger.info(
+  ctx.logger.info(
     `Price for storage: ${Value.format(costs.rate.perMonth, 18)} USDfc/month`,
   )
 
-  if (verbose) {
-    logger.info(
-      `Storage price: ${Value.format(costs.rate.perMonth, 18)} USDFC/month`,
-    )
-    logger.info(
-      `Required deposit: ${Value.format(costs.depositNeeded, 18)} USDFC`,
-    )
-    logger.info(
-      `FWSS max-approved: ${costs.needsFwssMaxApproval ? 'no' : 'yes'}`,
-    )
-  }
+  ctx.logger.debug(
+    `Storage price: ${Value.format(costs.rate.perMonth, 18)} USDFC/month`,
+  )
+  ctx.logger.debug(
+    `Required deposit: ${Value.format(costs.depositNeeded, 18)} USDFC`,
+  )
+  ctx.logger.debug(
+    `FWSS max-approved: ${costs.needsFwssMaxApproval ? 'no' : 'yes'}`,
+  )
 
   if (costs.depositNeeded > 0n) {
-    if (verbose) {
-      logger.info(`Depositing ${Value.format(costs.depositNeeded, 18)} USDFC`)
-    }
+    ctx.logger.debug(
+      `Depositing ${Value.format(costs.depositNeeded, 18)} USDFC`,
+    )
 
     const params = costs.needsFwssMaxApproval
       ? await depositWithPermitAndApproveOperatorWriteParameters({
@@ -261,25 +259,28 @@ export const uploadToFilecoin: UploadFunction<{
       ...params,
       chainId: chain.id,
       privateKey,
+      ctx,
     })
 
-    if (verbose) logger.info(`Deposit transaction: ${hash}`)
+    ctx.logger.debug(`Deposit transaction: ${hash}`)
 
     await waitForTransaction(filProvider[chain.id], hash)
-    logger.success('Deposit confirmed')
+    ctx.logger.success('Deposit confirmed')
   } else if (costs.needsFwssMaxApproval) {
     // No deposit needed, but operator still needs max approval. Future
     // enhancement: split-out a `setOperatorApproval` call. For now this
     // path is unreachable in practice (deposit > 0 on first upload) and
     // logged so we notice if it occurs.
-    logger.info('Operator approval needed but no deposit; skipping (no-op).')
+    ctx.logger.info(
+      'Operator approval needed but no deposit; skipping (no-op).',
+    )
   } else {
-    logger.info('Sufficient funds available, no deposit needed')
+    ctx.logger.info('Sufficient funds available, no deposit needed')
   }
 
   const nonce = BigInt(randomInt(10 ** 8))
   if (isNewDataSet) {
-    logger.info('Creating new data set')
+    ctx.logger.info('Creating new data set')
 
     const clientDataSetId = BigInt(randomInt(10 ** 8))
 
@@ -312,16 +313,16 @@ export const uploadToFilecoin: UploadFunction<{
       payload,
     })
 
-    if (verbose) logger.info(`Transaction hash: ${hash}`)
+    ctx.logger.debug(`Transaction hash: ${hash}`)
 
     const provider = filProvider[chain.id]
     await waitForTransaction(provider, hash)
   } else {
-    logger.info('Using existing data set')
+    ctx.logger.info('Using existing data set')
 
     const dataset = providerActiveDataSets[0]
 
-    if (verbose) logger.info(`Data set ID: ${dataset.dataSetId}`)
+    ctx.logger.debug(`Data set ID: ${dataset.dataSetId}`)
 
     const extraData = await createUploadPiecesPayload({
       pieceCid,
@@ -338,16 +339,19 @@ export const uploadToFilecoin: UploadFunction<{
       providerURL,
     })
 
-    if (verbose) logger.info(`Transaction hash: ${hash}`)
+    ctx.logger.debug(`Transaction hash: ${hash}`)
 
     const provider = filProvider[chain.id]
     await waitForTransaction(provider, hash)
   }
-  logger.success('Piece registered on chain')
+  ctx.logger.success('Piece registered on chain')
 
-  logger.info('Verifying piece is accessible on PDP API')
-  await findPiece(providerURL, pieceCid.toString(), { verbose })
-  logger.success('Piece found')
+  ctx.logger.info('Verifying piece is accessible on PDP API')
+  await findPiece(providerURL, pieceCid.toString(), {
+    ctx,
+    timeoutMs: findPieceTimeoutMs,
+  })
+  ctx.logger.success('Piece found')
 
   return { cid }
 }
@@ -363,14 +367,14 @@ export const filecoinPieceStatus = async ({
   providerAddress,
   providerURL,
   chain,
-  verbose = false,
+  ctx = silentContext,
 }: {
   pieceCid: string
   address: Address
   providerAddress?: Address
   providerURL?: string
   chain: FilecoinChain
-  verbose?: boolean
+  ctx?: Context
 }): Promise<{ pin: PinStatus }> => {
   if (!providerURL) {
     // Resolve the same SP that uploadToFilecoin would pick, so "pinned"
@@ -386,7 +390,7 @@ export const filecoinPieceStatus = async ({
   const res = await fetch(
     new URL(`/pdp/piece?pieceCid=${pieceCid}`, providerURL),
   )
-  if (verbose) logger.request('GET', res.url, res.status)
+  emitRequest(ctx, 'GET', res)
 
   if (res.status === 404) return { pin: 'not pinned' }
   if (!res.ok)
@@ -404,7 +408,7 @@ export const filecoinPieceStatus = async ({
     const dsRes = await fetch(
       new URL(`/pdp/data-sets/${dataset.dataSetId}`, providerURL),
     )
-    if (verbose) logger.request('GET', dsRes.url, dsRes.status)
+    emitRequest(ctx, 'GET', dsRes)
     if (!dsRes.ok) continue
 
     const { pieces } = (await dsRes.json()) as {
@@ -427,7 +431,7 @@ export const statusOnFilecoin: StatusFunction<{
   filecoinChain?: 'mainnet' | 'calibration'
 }> = async ({
   auth,
-  verbose,
+  ctx,
   bytes,
   pieceCid,
   providerAddress,
@@ -454,6 +458,6 @@ export const statusOnFilecoin: StatusFunction<{
     providerAddress,
     providerURL,
     chain,
-    verbose,
+    ctx,
   })
 }

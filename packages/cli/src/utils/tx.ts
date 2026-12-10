@@ -4,8 +4,8 @@ import type { Provider } from 'ox/Provider'
 import * as Secp256k1 from 'ox/Secp256k1'
 import { fromRpc } from 'ox/TransactionReceipt'
 import * as TxEnvelopeEip1559 from 'ox/TxEnvelopeEip1559'
+import { type Context, silentContext } from '../context.js'
 import { setTimeout } from '../deps.js'
-import { logger } from './logger.js'
 
 // Helios enforces the EIP-7825 tx gas cap (2^24 = 16,777,216) for eth_call validation.
 export const SIMULATION_GAS_LIMIT = fromNumber(16_777_216)
@@ -102,6 +102,7 @@ export const sendTransaction = async ({
   from,
   value = 0n,
   gasBuffer = 0n,
+  ctx = silentContext,
 }: {
   provider: Provider
   chainId: number
@@ -111,6 +112,7 @@ export const sendTransaction = async ({
   from: Address
   value?: bigint
   gasBuffer?: bigint
+  ctx?: Context
 }) => {
   const estimatedGas = await estimateGas({
     provider,
@@ -123,9 +125,9 @@ export const sendTransaction = async ({
 
   const gasLimit = estimatedGas + gasBuffer
 
-  logger.info(`Estimated gas: ${estimatedGas}`)
+  ctx.logger.info(`Estimated gas: ${estimatedGas}`)
   if (gasBuffer > 0n) {
-    logger.info(
+    ctx.logger.info(
       `Gas limit: ${gasLimit} (${estimatedGas} + ${gasBuffer} buffer)`,
     )
   }

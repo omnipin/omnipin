@@ -11,8 +11,8 @@ import * as Provider from 'ox/Provider'
 import { fromHttp } from 'ox/RpcTransport'
 import { getPublicKey } from 'ox/Secp256k1'
 import * as Value from 'ox/Value'
+import { type Context, silentContext } from '../context.js'
 import { setTimeout } from '../deps.js'
-import { logger } from './logger.js'
 import {
   getRouteWithRetry,
   NATIVE_TOKEN,
@@ -397,6 +397,7 @@ export const ensureRouterAllowances = async ({
   spender,
   amount,
   chainId,
+  ctx = silentContext,
 }: {
   provider: Provider.Provider
   privateKey: Hex
@@ -405,6 +406,7 @@ export const ensureRouterAllowances = async ({
   spender: Address
   amount: bigint
   chainId: number
+  ctx?: Context
 }): Promise<void> => {
   // Path 1: ERC-20 → router (direct transferFrom). Some routes pull with the
   // router as msg.sender, needing a plain ERC-20 allowance straight to it.
@@ -415,7 +417,7 @@ export const ensureRouterAllowances = async ({
     spender,
   })
   if (directAllowed < amount) {
-    logger.info('Approving the router to spend the source token')
+    ctx.logger.info('Approving the router to spend the source token')
     const txHash = (await sendTransaction({
       provider,
       chainId,
@@ -423,6 +425,7 @@ export const ensureRouterAllowances = async ({
       to: token,
       data: encodeData(erc20Approve, [spender, MAX_UINT256]),
       from: owner,
+      ctx,
     })) as Hex
     await waitForTransaction(provider, txHash)
   }
@@ -436,7 +439,7 @@ export const ensureRouterAllowances = async ({
     spender: PERMIT2_ADDRESS,
   })
   if (erc20Allowed < amount) {
-    logger.info('Approving Permit2 to spend the source token')
+    ctx.logger.info('Approving Permit2 to spend the source token')
     const txHash = (await sendTransaction({
       provider,
       chainId,
@@ -444,6 +447,7 @@ export const ensureRouterAllowances = async ({
       to: token,
       data: encodeData(erc20Approve, [PERMIT2_ADDRESS, MAX_UINT256]),
       from: owner,
+      ctx,
     })) as Hex
     await waitForTransaction(provider, txHash)
   }
@@ -458,7 +462,7 @@ export const ensureRouterAllowances = async ({
     spender,
   })
   if (permit2.amount < amount || permit2.expiration <= nowSeconds) {
-    logger.info(`Authorizing ${spender} to spend via Permit2`)
+    ctx.logger.info(`Authorizing ${spender} to spend via Permit2`)
     const txHash = (await sendTransaction({
       provider,
       chainId,
@@ -471,6 +475,7 @@ export const ensureRouterAllowances = async ({
         MAX_UINT48,
       ]),
       from: owner,
+      ctx,
     })) as Hex
     await waitForTransaction(provider, txHash)
   }
@@ -501,16 +506,12 @@ const LEG_POLL_MAX_ATTEMPTS = 120
 const LEG_POLL_INTERVAL_MS = 15_000
 
 /**
- * Build a poll progress logger. Verbose mode logs every attempt; otherwise it
- * stays quiet (the finality countdown handles the non-verbose heartbeat).
+ * Build a poll progress logger that reports every attempt at debug level.
  */
 const legProgress =
-  (label: string, verbose?: boolean) =>
-  (n: number, s: string | null): void => {
-    if (verbose) {
-      logger.info(`  ${label} poll #${n}: status=${s ?? '<none>'}`)
-    }
-  }
+  (label: string, ctx: Context) =>
+  (n: number, s: string | null): void =>
+    ctx.logger.debug(`  ${label} poll #${n}: status=${s ?? '<none>'}`)
 
 /**
  * Approximate Axelar source-chain finality wait, keyed by source chain. Axelar
@@ -525,68 +526,24 @@ const SOURCE_FINALITY_MS: Partial<Record<SourceChainKey, number>> = {
   eth: 15 * 60_000,
 }
 
-/** Format a millisecond span as `m:ss` for the countdown line. */
-const formatCountdown = (ms: number): string => {
-  const totalSeconds = Math.max(0, Math.ceil(ms / 1000))
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = totalSeconds % 60
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`
-}
-
 /**
- * Run `task` (the relayer poll) while showing an Axelar-style "waiting for
- * finality" countdown for source chains with a long finality wait.
- *
- * On a TTY this rewrites a single line each second — counting 15:00 → 0:00 for
- * Ethereum, then flipping to a "finalized; waiting for relayer" elapsed timer —
- * so the wait looks like axelarscan's finality step instead of a wall of
- * repeated log lines. Off a TTY it emits one note and stays quiet. Verbose
- * mode and fast-finality chains skip the countdown entirely and defer to the
- * caller's per-poll logging.
+ * Run `task` (the relayer poll) inside a `finality:start` / `finality:end`
+ * event pair for source chains with a long finality wait, so the caller can
+ * show an Axelar-style "waiting for finality" countdown instead of a wall of
+ * repeated poll logs. Fast-finality chains emit nothing.
  */
-const withFinalityCountdown = async <T>(
-  {
-    chain,
-    label,
-    verbose,
-  }: { chain: SourceChainKey; label: string; verbose?: boolean },
+const withFinalityWait = async <T>(
+  { chain, label, ctx }: { chain: SourceChainKey; label: string; ctx: Context },
   task: () => Promise<T>,
 ): Promise<T> => {
-  const finalityMs = SOURCE_FINALITY_MS[chain]
+  const durationMs = SOURCE_FINALITY_MS[chain]
+  if (!durationMs) return task()
 
-  // Fast-finality chains and verbose runs: nothing to animate.
-  if (!finalityMs || verbose) return task()
-
-  // Non-TTY (CI, pipes): a per-second redraw would just spam lines, so emit a
-  // single note and run quietly.
-  if (!process.stdout.isTTY) {
-    logger.info(
-      `${label} leg: waiting ~${Math.round(finalityMs / 60_000)} min for source-chain finality…`,
-    )
-    return task()
-  }
-
-  const startedAt = Date.now()
-  const render = () => {
-    const remaining = finalityMs - (Date.now() - startedAt)
-    const line =
-      remaining > 0
-        ? `⏳ ${label} leg: waiting for finality… ${formatCountdown(remaining)} remaining`
-        : `⏳ ${label} leg: finalized; waiting for relayer… ${Math.round(-remaining / 1000)}s`
-    process.stdout.cursorTo(0)
-    process.stdout.write(line)
-    process.stdout.clearLine(1)
-  }
-
-  render()
-  const timer = setInterval(render, 1_000)
+  ctx.emit({ type: 'finality:start', label, durationMs })
   try {
     return await task()
   } finally {
-    clearInterval(timer)
-    // Drop the countdown line so the following success log starts clean.
-    process.stdout.cursorTo(0)
-    process.stdout.clearLine(0)
+    ctx.emit({ type: 'finality:end', label })
   }
 }
 
@@ -672,20 +629,20 @@ const waitForFilCredit = async ({
   baseline,
   maxAttempts = 30,
   intervalMs = 10_000,
-  verbose,
+  ctx = silentContext,
 }: {
   provider: Provider.Provider
   address: Address
   baseline: bigint
   maxAttempts?: number
   intervalMs?: number
-  verbose?: boolean
+  ctx?: Context
 }): Promise<bigint> => {
   for (let i = 0; i < maxAttempts; i++) {
     const balance = await getBalance({ provider, address })
     if (balance > baseline) return balance - baseline
-    if (verbose && i % 3 === 0) {
-      logger.info(
+    if (i % 3 === 0) {
+      ctx.logger.debug(
         `Waiting for bridged FIL to land on Filecoin… (poll ${i + 1})`,
       )
     }
@@ -757,7 +714,8 @@ export const bridgeFilecoin = async ({
   filRatio,
   slippage,
   sourceRpcUrl,
-  verbose,
+  integratorId,
+  ctx = silentContext,
 }: {
   privateKey: Hex
   fromChain: SourceChainKey
@@ -772,7 +730,9 @@ export const bridgeFilecoin = async ({
   /** Slippage in percent (Squid expects integer; 1 = 1%). */
   slippage: number
   sourceRpcUrl?: string
-  verbose?: boolean
+  /** Squid integrator ID, see `DEFAULT_SQUID_INTEGRATOR_ID`. */
+  integratorId?: string
+  ctx?: Context
 }): Promise<FilecoinBridgeResult> => {
   if (filRatio < 0 || filRatio > 1) {
     throw new Error(`--fil-ratio must be in [0, 1], got ${filRatio}`)
@@ -805,7 +765,7 @@ export const bridgeFilecoin = async ({
   if (totalAmountAtomic <= 0n)
     throw new Error(`Amount must be positive: ${amount}`)
 
-  logger.start(
+  ctx.logger.start(
     `Bridge to Filecoin: ${amount} ${fromToken} from ${chainConfig.name}`,
   )
 
@@ -834,8 +794,12 @@ export const bridgeFilecoin = async ({
     toAddress: signer,
     slippage,
   }
-  const bridgeRoute = await getRouteWithRetry({ params: bridgeParams })
-  if (verbose) logRouteSummary('bridge→FIL', bridgeRoute)
+  const bridgeRoute = await getRouteWithRetry({
+    params: bridgeParams,
+    integratorId,
+    ctx,
+  })
+  logRouteSummary('bridge→FIL', bridgeRoute, ctx)
 
   // Preflight the storage floor before any on-chain action: from the bridge's
   // expected FIL out, quote the FIL→USDfc swap at the storage split and ensure
@@ -848,6 +812,8 @@ export const bridgeFilecoin = async ({
     await assertClearsFwssFloor(
       await getRouteWithRetry({
         params: filToUsdfcParams({ signer, amount: preflightSwapIn, slippage }),
+        integratorId,
+        ctx,
       }),
     )
   }
@@ -865,6 +831,7 @@ export const bridgeFilecoin = async ({
       spender: bridgeRoute.transactionRequest.target as Address,
       amount: totalAmountAtomic,
       chainId: chainConfig.id,
+      ctx,
     })
   }
 
@@ -873,20 +840,21 @@ export const bridgeFilecoin = async ({
   const filBefore = await getBalance({ provider: fil, address: signer })
 
   // --- Bridge leg: input token → native FIL on Filecoin ---
-  logger.info(`Executing bridge on ${chainConfig.name}`)
+  ctx.logger.info(`Executing bridge on ${chainConfig.name}`)
   const bridgeTxHash = await executeRoute({
     provider,
     privateKey,
     chainId: chainConfig.id,
     signer,
     route: bridgeRoute,
+    ctx,
   })
-  logger.info(`Bridge tx: ${chainConfig.explorer}/tx/${bridgeTxHash}`)
+  ctx.logger.info(`Bridge tx: ${chainConfig.explorer}/tx/${bridgeTxHash}`)
   await waitForTransaction(provider, bridgeTxHash)
-  logger.info('Bridge source tx confirmed; polling relayer…')
-  logger.info(`Track: ${axelarGmpUrl(bridgeTxHash)}`)
-  result.bridgeStatus = await withFinalityCountdown(
-    { chain: fromChain, label: 'bridge', verbose },
+  ctx.logger.info('Bridge source tx confirmed; polling relayer…')
+  ctx.logger.info(`Track: ${axelarGmpUrl(bridgeTxHash)}`)
+  result.bridgeStatus = await withFinalityWait(
+    { chain: fromChain, label: 'bridge', ctx },
     () =>
       pollSquidStatus({
         transactionId: bridgeTxHash,
@@ -895,34 +863,37 @@ export const bridgeFilecoin = async ({
         toChainId: String(FILECOIN_MAINNET.id),
         maxAttempts: LEG_POLL_MAX_ATTEMPTS,
         intervalMs: LEG_POLL_INTERVAL_MS,
-        onAttempt: legProgress('bridge', verbose),
+        onAttempt: legProgress('bridge', ctx),
+        integratorId,
       }),
   )
   result.bridgeTxHash = bridgeTxHash
-  logger.success('Bridged to native FIL')
+  ctx.logger.success('Bridged to native FIL')
 
   // Measure what actually landed (quote ≠ exact; balance lags `success`).
   const bridgedFil = await waitForFilCredit({
     provider: fil,
     address: signer,
     baseline: filBefore,
-    verbose,
+    ctx,
   })
   result.bridgedFil = Value.format(bridgedFil, 18)
-  logger.info(`Received ${Value.format(bridgedFil, 18)} FIL`)
+  ctx.logger.info(`Received ${Value.format(bridgedFil, 18)} FIL`)
 
   // --- Destination swap: keep `filRatio` of the FIL for gas, swap the rest ---
   let swapIn = applyRatio(bridgedFil, 1 - filRatio)
   let keptFil = bridgedFil - swapIn
   if (swapIn <= 0n) {
-    logger.warn('--fil-ratio leaves nothing to swap; keeping all FIL')
+    ctx.logger.warn('--fil-ratio leaves nothing to swap; keeping all FIL')
     result.keptFil = Value.format(bridgedFil, 18)
-    logger.success('Filecoin bridge complete')
+    ctx.logger.success('Filecoin bridge complete')
     return result
   }
 
   let swapRoute = await getRouteWithRetry({
     params: filToUsdfcParams({ signer, amount: swapIn, slippage }),
+    integratorId,
+    ctx,
   })
 
   // Ensure the kept FIL covers the swap's gas; if not, swap less so the tx can
@@ -942,9 +913,11 @@ export const bridgeFilecoin = async ({
     keptFil = gasReserve
     swapRoute = await getRouteWithRetry({
       params: filToUsdfcParams({ signer, amount: swapIn, slippage }),
+      integratorId,
+      ctx,
     })
   }
-  if (verbose) logRouteSummary('FIL→USDfc', swapRoute)
+  logRouteSummary('FIL→USDfc', swapRoute, ctx)
 
   // We've already bridged, so don't strand the user in raw FIL: if the swap
   // would land below Filecoin Pay's floor, warn but still swap to USDfc.
@@ -953,12 +926,12 @@ export const bridgeFilecoin = async ({
   )
   const floor = await fwssMinimumDeposit()
   if (expectedUsdfc < floor) {
-    logger.warn(
+    ctx.logger.warn(
       `Swap will yield ~${Value.format(expectedUsdfc, 18)} USDfc, below Filecoin Pay's ${Value.format(floor, 18)} USDfc minimum deposit. Proceeding — top up before depositing for storage.`,
     )
   }
 
-  logger.info(
+  ctx.logger.info(
     `Swapping ${Value.format(swapIn, 18)} FIL → USDfc on Filecoin (keeping ${Value.format(keptFil, 18)} FIL for gas)`,
   )
   const swapTxHash = await executeRoute({
@@ -967,15 +940,16 @@ export const bridgeFilecoin = async ({
     chainId: filecoinMainnet.id,
     signer,
     route: swapRoute,
+    ctx,
   })
-  logger.info(`Swap tx: ${FILECOIN_MAINNET.explorer}/tx/${swapTxHash}`)
+  ctx.logger.info(`Swap tx: ${FILECOIN_MAINNET.explorer}/tx/${swapTxHash}`)
   await waitForTransaction(fil, swapTxHash)
-  logger.success('Swapped FIL → USDfc on Filecoin')
+  ctx.logger.success('Swapped FIL → USDfc on Filecoin')
   result.swapTxHash = swapTxHash
   result.keptFil = Value.format(keptFil, 18)
   result.usdfcExpected = Value.format(expectedUsdfc, 18)
 
-  logger.success('Filecoin bridge complete')
+  ctx.logger.success('Filecoin bridge complete')
   return result
 }
 
@@ -985,12 +959,14 @@ const executeRoute = async ({
   chainId,
   signer,
   route,
+  ctx,
 }: {
   provider: Provider.Provider
   privateKey: Hex
   chainId: number
   signer: Address
   route: SquidRoute
+  ctx: Context
 }): Promise<Hex> => {
   const tx = route.transactionRequest
   const value = tx.value ? BigInt(tx.value) : 0n
@@ -1002,10 +978,11 @@ const executeRoute = async ({
     data: tx.data,
     from: signer,
     value,
+    ctx,
   })) as Hex
 }
 
-const logRouteSummary = (label: string, route: SquidRoute) => {
+const logRouteSummary = (label: string, route: SquidRoute, ctx: Context) => {
   const est = route.estimate
   const actions = (est.actions ?? [])
     .map(
@@ -1013,7 +990,7 @@ const logRouteSummary = (label: string, route: SquidRoute) => {
         `${a.type}(${a.fromToken?.symbol ?? '?'} → ${a.toToken?.symbol ?? '?'})`,
     )
     .join(' / ')
-  logger.info(
+  ctx.logger.debug(
     `  ${label}: $${est.fromAmountUSD} → $${est.toAmountUSD} (${est.estimatedRouteDuration}s) [${actions}]`,
   )
 }

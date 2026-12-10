@@ -1,6 +1,6 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError } from '../../errors.js'
 import type { UnpinFunction, UploadFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 
 const providerName = 'Lighthouse'
 
@@ -9,7 +9,7 @@ export const uploadOnLighthouse: UploadFunction = async ({
   name,
   first,
   token,
-  verbose,
+  ctx = silentContext,
   cid,
 }) => {
   if (first) {
@@ -32,7 +32,7 @@ export const uploadOnLighthouse: UploadFunction = async ({
       },
     )
 
-    if (verbose) logger.request('POST', res.url, res.status)
+    emitRequest(ctx, 'POST', res)
 
     const json = await res.json()
 
@@ -59,7 +59,7 @@ export const uploadOnLighthouse: UploadFunction = async ({
     body: JSON.stringify({ cid }),
   })
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   const json = await res.json()
 

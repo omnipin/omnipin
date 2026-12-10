@@ -10,7 +10,7 @@ import {
   isFulaChainKey,
 } from '../utils/fula-deposit.js'
 import { stringifyJson } from '../utils/json.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 
 export type DepositActionArgs = Partial<{
   provider: string
@@ -65,7 +65,7 @@ export const depositAction = async ({
       const signer = fromPublicKey(getPublicKey({ privateKey: pk }))
       const detected = await detectFulaChain({
         owner: signer,
-        verbose: options.verbose,
+        ctx: createCliContext({ verbose: options.verbose }),
       })
       if (detected) {
         chain = detected
@@ -84,7 +84,7 @@ export const depositAction = async ({
       chain,
       to: options.to,
       rpcUrl: options['rpc-url'],
-      verbose: options.verbose,
+      ctx: createCliContext({ verbose: options.verbose }),
     })
 
     if (options.verbose) {
@@ -102,7 +102,7 @@ export const depositAction = async ({
       privateKey: pk,
       amount,
       from: options.from,
-      verbose: options.verbose,
+      ctx: createCliContext({ verbose: options.verbose }),
     })
 
     if (options.verbose) {

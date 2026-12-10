@@ -77,18 +77,13 @@ const jsonResponse = (
 
 describe('squid utils', () => {
   const originalFetch = globalThis.fetch
-  const originalIntegrator = process.env.OMNIPIN_SQUID_INTEGRATOR_ID
 
   afterEach(() => {
     globalThis.fetch = originalFetch
-    if (originalIntegrator === undefined)
-      delete process.env.OMNIPIN_SQUID_INTEGRATOR_ID
-    else process.env.OMNIPIN_SQUID_INTEGRATOR_ID = originalIntegrator
   })
 
   describe('getRoute', () => {
     it('sends the public widget integrator id by default and parses the route', async () => {
-      delete process.env.OMNIPIN_SQUID_INTEGRATOR_ID
       let seenHeaders: Record<string, string> | undefined
       const fetchFn = mock.fn(
         async (url: string | URL | Request, init?: RequestInit) => {
@@ -108,8 +103,7 @@ describe('squid utils', () => {
       assert.strictEqual(seenHeaders?.['x-integrator-id'], 'squid-swap-widget')
     })
 
-    it('honours OMNIPIN_SQUID_INTEGRATOR_ID override', async () => {
-      process.env.OMNIPIN_SQUID_INTEGRATOR_ID = 'my-integrator-id'
+    it('honours an integratorId override', async () => {
       let seenHeaders: Record<string, string> | undefined
       const fetchFn = mock.fn(
         async (_url: string | URL | Request, init?: RequestInit) => {
@@ -118,7 +112,11 @@ describe('squid utils', () => {
         },
       ) as unknown as typeof fetch
 
-      await getRoute({ params: SAMPLE_PARAMS, fetchFn })
+      await getRoute({
+        params: SAMPLE_PARAMS,
+        fetchFn,
+        integratorId: 'my-integrator-id',
+      })
       assert.strictEqual(seenHeaders?.['x-integrator-id'], 'my-integrator-id')
     })
 

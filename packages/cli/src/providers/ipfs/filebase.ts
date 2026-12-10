@@ -1,6 +1,6 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError, MissingKeyError } from '../../errors.js'
 import type { StatusFunction, UploadFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 import { uploadOnS3 } from './s3.js'
 import { specStatus } from './spec.js'
 
@@ -40,7 +40,7 @@ export const uploadOnFilebase: UploadFunction<{ bucketName: string }> = async ({
   name,
   token,
   bucketName,
-  verbose,
+  ctx = silentContext,
   cid,
   size,
 }) => {
@@ -51,7 +51,7 @@ export const uploadOnFilebase: UploadFunction<{ bucketName: string }> = async ({
       bucketName,
       apiUrl: 's3.filebase.com',
       providerName,
-      verbose,
+      ctx,
       name,
       bytes,
       size,
@@ -71,7 +71,7 @@ export const uploadOnFilebase: UploadFunction<{ bucketName: string }> = async ({
     },
   })
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   // Read as text first: error responses are not always JSON, and calling
   // `res.json()` on an HTML gateway page throws before we can report why the

@@ -2,12 +2,12 @@ import { constants, createReadStream } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { relative } from 'node:path'
 import { glob } from 'tinyglobby'
+import { type Context, silentContext } from '../context.js'
 import type { FileEntry } from '../types.js'
-import { logger } from './logger.js'
 
 export const walk = async (
   dir: string,
-  verbose = false,
+  ctx: Context = silentContext,
 ): Promise<[number, FileEntry[]]> => {
   let total = 0
   const files: FileEntry[] = []
@@ -23,7 +23,7 @@ export const walk = async (
   })) {
     const size = (await stat(absPath)).size
     const name = relative(dir, absPath)
-    if (verbose) logger.text(`${name} (${fileSize(size, 2)})`)
+    ctx.logger.debug(`${name} (${fileSize(size, 2)})`)
     total += size
     files.push({
       path: name,

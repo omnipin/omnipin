@@ -1,7 +1,7 @@
 import type { Address } from 'ox/Address'
 import type { Hex } from 'ox/Hex'
+import { type Context, silentContext } from '../context.js'
 import { setTimeout } from '../deps.js'
-import { logger } from './logger.js'
 
 export const SQUID_API = 'https://v2.api.squidrouter.com'
 
@@ -10,12 +10,11 @@ export const SQUID_API = 'https://v2.api.squidrouter.com'
  * the official Squid front-end at v2.app.squidrouter.com sends with every
  * request. No registration required; works out of the box.
  *
- * Power users with their own Squid integrator ID can override via the
- * `OMNIPIN_SQUID_INTEGRATOR_ID` environment variable for higher rate limits
- * and resilience against widget-ID throttling.
+ * Power users with their own Squid integrator ID can pass it as
+ * `integratorId` for higher rate limits and resilience against widget-ID
+ * throttling.
  */
-export const getIntegratorId = (): string =>
-  process.env.OMNIPIN_SQUID_INTEGRATOR_ID || 'squid-swap-widget'
+export const DEFAULT_SQUID_INTEGRATOR_ID = 'squid-swap-widget'
 
 /** Native asset sentinel used by Squid for chain-native gas tokens. */
 export const NATIVE_TOKEN: Address =
@@ -80,7 +79,7 @@ export type SquidRouteResponse = {
  */
 export const getRoute = async ({
   params,
-  integratorId = getIntegratorId(),
+  integratorId = DEFAULT_SQUID_INTEGRATOR_ID,
   fetchFn = fetch,
   requestId,
 }: {
@@ -160,7 +159,7 @@ export const getStatus = async ({
   requestId,
   fromChainId,
   toChainId,
-  integratorId = getIntegratorId(),
+  integratorId = DEFAULT_SQUID_INTEGRATOR_ID,
   fetchFn = fetch,
 }: {
   transactionId: Hex
@@ -204,7 +203,7 @@ export const pollSquidStatus = async ({
   warmupAttempts = 6,
   onAttempt,
   fetchFn = fetch,
-  integratorId = getIntegratorId(),
+  integratorId = DEFAULT_SQUID_INTEGRATOR_ID,
 }: {
   transactionId: Hex
   requestId?: string
@@ -264,13 +263,15 @@ export const getRouteWithRetry = async ({
   attempts = 3,
   initialDelayMs = 5_000,
   fetchFn = fetch,
-  integratorId = getIntegratorId(),
+  integratorId = DEFAULT_SQUID_INTEGRATOR_ID,
+  ctx = silentContext,
 }: {
   params: SquidRouteParams
   attempts?: number
   initialDelayMs?: number
   fetchFn?: typeof fetch
   integratorId?: string
+  ctx?: Context
 }): Promise<SquidRoute> => {
   let lastErr: unknown
   for (let i = 0; i < attempts; i++) {
@@ -281,7 +282,7 @@ export const getRouteWithRetry = async ({
       const msg = (e as Error).message || ''
       if (msg.includes('Too many quote requests')) {
         const delay = initialDelayMs * 2 ** i
-        logger.warn(`Squid rate-limited; retrying in ${delay}ms`)
+        ctx.logger.warn(`Squid rate-limited; retrying in ${delay}ms`)
         await setTimeout(delay)
         continue
       }
