@@ -5,17 +5,22 @@
   "projectTitle": "Omnipin",
   "description": "Self-custodial decentralized deployments to IPFS, Filecoin and Swarm with ENS and DNSLink updates",
   "branch": "main",
-  "folders": ["docs/docs", "docs/cli", "skills"],
+  "folders": [
+    "docs/docs",
+    "docs/cli",
+    "skills"
+  ],
   "excludeFolders": [
     "node_modules",
     "docs/node_modules",
     "docs/.vitepress",
-    "coverage",
-    "dist",
-    "src",
-    "test"
+    "packages"
   ],
-  "excludeFiles": ["AGENTS.md", "FUNDING.json", "proof_bytes.txt"],
+  "excludeFiles": [
+    "AGENTS.md",
+    "FUNDING.json",
+    "proof_bytes.txt"
+  ],
   "rules": [
     "Storacha and Gateway3 are no longer supported providers. Never reference OMNIPIN_STORACHA_TOKEN or OMNIPIN_STORACHA_PROOF.",
     "Provider tokens are read from OMNIPIN_<PROVIDER>_TOKEN environment variables; see docs/docs/ipfs.md for the authoritative list.",

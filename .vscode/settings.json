@@ -10,7 +10,7 @@
     "quickfix.biome": "explicit"
   },
   "deno.enable": false,
-  "coverage-gutters.coverageReportFileName": "coverage/lcov.info",
+  "coverage-gutters.coverageReportFileName": "packages/cli/coverage/lcov.info",
   "[typescript]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "biomejs.biome"

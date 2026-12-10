@@ -1,2 +1,12 @@
+packages:
+  - packages/*
+  - docs
+
+allowBuilds:
+  esbuild: true
+
+overrides:
+  safer-buffer: npm:@socketregistry/safer-buffer@^1
+
 minimumReleaseAgeExclude:
   - '@jsr/omnipin__foc@0.0.21'
