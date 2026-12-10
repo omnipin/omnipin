@@ -5,8 +5,8 @@ import * as Provider from 'ox/Provider'
 import { fromHttp } from 'ox/RpcTransport'
 import { getPublicKey } from 'ox/Secp256k1'
 import * as Value from 'ox/Value'
+import { type Context, silentContext } from '../context.js'
 import { fetchSourceBalance } from './filecoin-bridge.js'
-import { logger } from './logger.js'
 import { sendTransaction, waitForTransaction } from './tx.js'
 
 /**
@@ -101,10 +101,10 @@ const FULA_CHAIN_ORDER: FulaChainKey[] = ['eth', 'base']
  */
 export const detectFulaChain = async ({
   owner,
-  verbose,
+  ctx = silentContext,
 }: {
   owner: Address
-  verbose?: boolean
+  ctx?: Context
 }): Promise<FulaChainKey | undefined> => {
   const balances = await Promise.all(
     FULA_CHAIN_ORDER.map(async (chain) => {
@@ -118,8 +118,7 @@ export const detectFulaChain = async ({
         })
         return { chain, balance }
       } catch (e) {
-        if (verbose)
-          logger.warn(`Could not read FULA balance on ${cfg.name}: ${e}`)
+        ctx.logger.debug(`Could not read FULA balance on ${cfg.name}: ${e}`)
         return { chain, balance: 0n }
       }
     }),
@@ -129,12 +128,10 @@ export const detectFulaChain = async ({
   const best = balances.reduce((a, b) => (b.balance > a.balance ? b : a))
   if (best.balance <= 0n) return undefined
 
-  if (verbose) {
-    const summary = balances
-      .map((b) => `${FULA_CHAINS[b.chain].name}=${Value.format(b.balance, 18)}`)
-      .join(', ')
-    logger.info(`Detected FULA balances: ${summary} → using ${best.chain}`)
-  }
+  const summary = balances
+    .map((b) => `${FULA_CHAINS[b.chain].name}=${Value.format(b.balance, 18)}`)
+    .join(', ')
+  ctx.logger.debug(`Detected FULA balances: ${summary} → using ${best.chain}`)
   return best.chain
 }
 
@@ -151,14 +148,14 @@ export const depositFula = async ({
   chain,
   to,
   rpcUrl,
-  verbose,
+  ctx = silentContext,
 }: {
   privateKey: Hex
   amount: string
   chain: FulaChainKey
   to?: Address
   rpcUrl?: string
-  verbose?: boolean
+  ctx?: Context
 }): Promise<FulaDepositResult> => {
   const chainConfig = FULA_CHAINS[chain]
   const vault = (to ?? FULA_VAULT_ADDRESS) as Address
@@ -176,7 +173,7 @@ export const depositFula = async ({
   const transport = fromHttp(rpcUrl ?? chainConfig.rpc)
   const provider = Provider.from(transport)
 
-  logger.start(
+  ctx.logger.start(
     `Deposit ${Value.format(amountAtomic, FULA_DECIMALS)} FULA to Fula vault on ${chainConfig.name}`,
   )
 
@@ -196,7 +193,7 @@ export const depositFula = async ({
     )
   }
 
-  if (verbose) logger.info(`Sending FULA to vault ${vault}`)
+  ctx.logger.debug(`Sending FULA to vault ${vault}`)
 
   const depositTxHash = (await sendTransaction({
     provider,
@@ -205,11 +202,12 @@ export const depositFula = async ({
     to: chainConfig.token,
     data: encodeData(erc20Transfer, [vault, amountAtomic]),
     from: signer,
+    ctx,
   })) as Hex
 
-  logger.info(`Deposit tx: ${chainConfig.explorer}/tx/${depositTxHash}`)
+  ctx.logger.info(`Deposit tx: ${chainConfig.explorer}/tx/${depositTxHash}`)
   await waitForTransaction(provider, depositTxHash)
-  logger.success('Deposit confirmed')
+  ctx.logger.success('Deposit confirmed')
 
   return {
     depositTxHash,

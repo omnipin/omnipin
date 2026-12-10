@@ -1,6 +1,6 @@
 import { DnsLinkError, MissingKeyError } from '../errors.js'
 import { updateDnsLink } from '../utils/dnslink.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 
 export const dnsLinkAction = async ({
   cid,
@@ -19,7 +19,13 @@ export const dnsLinkAction = async ({
   if (!zoneId) throw new MissingKeyError(`CF_ZONE_ID`)
 
   logger.info(`Updating DNSLink`)
-  const response = await updateDnsLink({ cid, zoneId, apiKey, name, verbose })
+  const response = await updateDnsLink({
+    cid,
+    zoneId,
+    apiKey,
+    name,
+    ctx: createCliContext({ verbose }),
+  })
 
   if (response.errors?.length) {
     throw new DnsLinkError(response.errors[0].message)

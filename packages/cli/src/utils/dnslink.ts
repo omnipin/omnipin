@@ -1,19 +1,19 @@
 import { CLOUDFLARE_API_URL } from '../constants.js'
+import { type Context, emitRequest, silentContext } from '../context.js'
 import { DnsLinkError, MissingDnsLinkError } from '../errors.js'
-import { logger } from './logger.js'
 
 export const updateDnsLink = async ({
   cid,
   zoneId,
   apiKey,
   name,
-  verbose,
+  ctx = silentContext,
 }: {
   cid: string
   zoneId: string
   apiKey: string
   name: string
-  verbose: boolean
+  ctx?: Context
 }): Promise<{
   errors: { message: string; code: number }[]
   result: { name: string; dnslink: string }
@@ -26,7 +26,7 @@ export const updateDnsLink = async ({
       },
     },
   )
-  if (verbose) logger.request('GET', res.url, res.status)
+  emitRequest(ctx, 'GET', res)
   const json = (await res.json()) as {
     result: { name: string; id: string }[]
     errors: { message: string; code: number }[]
@@ -55,6 +55,6 @@ export const updateDnsLink = async ({
       }),
     },
   )
-  if (verbose) logger.request('PATCH', res2.url, res2.status)
+  emitRequest(ctx, 'PATCH', res2)
   return res2.json()
 }

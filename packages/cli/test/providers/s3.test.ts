@@ -22,7 +22,6 @@ describe('s3', () => {
       bucketName: 'bucketName',
       apiUrl: 'https://example.com',
       providerName: 'S3',
-      verbose: false,
       size: 0,
     })
     assert.strictEqual(res.status, success.status)
@@ -37,7 +36,6 @@ describe('s3', () => {
         bucketName: 'bucketName',
         apiUrl: 'https://example.com',
         providerName: 'S3',
-        verbose: false,
         size: 0,
       }),
       DeployError,

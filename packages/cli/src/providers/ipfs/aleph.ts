@@ -4,9 +4,9 @@ import type { Hex } from 'ox/Hex'
 import { fromString } from 'ox/Hex'
 import { getSignPayload } from 'ox/PersonalMessage'
 import { getPublicKey, sign } from 'ox/Secp256k1'
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError } from '../../errors.js'
 import type { PinFunction, PinStatus, StatusFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 
 const baseURL = 'https://api2.aleph.im'
 const channel = 'POWERED-BY-OMNIPIN'
@@ -32,7 +32,7 @@ export const pinToAleph: PinFunction<{ token: Hex; chain: Chain }> = async ({
   cid,
   token,
   chain,
-  verbose,
+  ctx = silentContext,
 }) => {
   const sender = fromPublicKey(getPublicKey({ privateKey: token }))
   const time = Date.now() / 1000
@@ -74,7 +74,7 @@ export const pinToAleph: PinFunction<{ token: Hex; chain: Chain }> = async ({
     body: JSON.stringify({ sync: false, message }),
   })
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   const text = await res.text()
   let json: unknown
@@ -102,7 +102,11 @@ export const pinToAleph: PinFunction<{ token: Hex; chain: Chain }> = async ({
   return { cid, status: accepted ? 'queued' : 'unknown' }
 }
 
-export const statusOnAleph: StatusFunction = async ({ cid, auth, verbose }) => {
+export const statusOnAleph: StatusFunction = async ({
+  cid,
+  auth,
+  ctx = silentContext,
+}) => {
   if (!auth.token) return { pin: 'not pinned' }
 
   const sender = fromPublicKey(getPublicKey({ privateKey: auth.token as Hex }))
@@ -115,7 +119,7 @@ export const statusOnAleph: StatusFunction = async ({ cid, auth, verbose }) => {
 
   const res = await fetch(url)
 
-  if (verbose) logger.request('GET', res.url, res.status)
+  emitRequest(ctx, 'GET', res)
 
   if (!res.ok) return { pin: 'unknown' }
 

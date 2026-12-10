@@ -1,10 +1,10 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError } from '../../errors.js'
 import type {
   StatusFunction,
   UnpinFunction,
   UploadFunction,
 } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 import { specPin, specStatus } from './spec.js'
 
 const providerName = 'Pinata'
@@ -17,7 +17,7 @@ export const uploadOnPinata: UploadFunction = async ({
   bytes,
   name,
   token,
-  verbose,
+  ctx = silentContext,
   first,
   cid,
 }) => {
@@ -39,7 +39,7 @@ export const uploadOnPinata: UploadFunction = async ({
       body: fd,
     })
 
-    if (verbose) logger.request('POST', res.url, res.status)
+    emitRequest(ctx, 'POST', res)
 
     const json = await res.json()
 
@@ -51,6 +51,7 @@ export const uploadOnPinata: UploadFunction = async ({
     cid,
     name,
     token,
+    ctx,
     providerName,
     baseURL: 'https://api.pinata.cloud/psa',
   })

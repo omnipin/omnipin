@@ -133,7 +133,6 @@ describe('Hoverfly', () => {
       first: true,
       size: 0,
       cid: '',
-      verbose: true,
     })
     assert.match(rID as string, /^[0-9a-f]{64}$/i)
     assert.match(cid as string, /^[a-z2-7]+$/)

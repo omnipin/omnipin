@@ -1,6 +1,6 @@
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError, UploadNotSupportedError } from '../../errors.js'
 import type { PinFunction, StatusFunction, UnpinFunction } from '../../types.js'
-import { logger } from '../../utils/logger.js'
 
 type SpecPinFunction = PinFunction<{ baseURL: string; providerName: string }>
 
@@ -11,7 +11,7 @@ export const specPin: SpecPinFunction = async ({
   name,
   token,
   first,
-  verbose,
+  ctx = silentContext,
 }) => {
   if (first) throw new UploadNotSupportedError(providerName)
 
@@ -27,7 +27,7 @@ export const specPin: SpecPinFunction = async ({
     }),
   })
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   const json = await res.json()
 
@@ -40,7 +40,7 @@ export const specStatus: StatusFunction<{ baseURL: string }> = async ({
   cid,
   baseURL,
   auth,
-  verbose,
+  ctx = silentContext,
 }) => {
   const res = await fetch(`${baseURL}/pins?cid=${cid}&limit=1`, {
     headers: {
@@ -48,7 +48,7 @@ export const specStatus: StatusFunction<{ baseURL: string }> = async ({
     },
   })
 
-  if (verbose) logger.request('GET', res.url, res.status)
+  emitRequest(ctx, 'GET', res)
 
   const json = await res.json()
 
@@ -64,12 +64,12 @@ export const specUnpin = (config: {
   baseURL: string
   providerName: string
 }): UnpinFunction => {
-  return async ({ cid, token, verbose }) => {
+  return async ({ cid, token, ctx = silentContext }) => {
     const listRes = await fetch(`${config.baseURL}/pins?cid=${cid}&limit=1`, {
       headers: { Authorization: `Bearer ${token}` },
     })
 
-    if (verbose) logger.request('GET', listRes.url, listRes.status)
+    emitRequest(ctx, 'GET', listRes)
 
     if (listRes.status === 404) return { success: true, cid }
 
@@ -90,7 +90,7 @@ export const specUnpin = (config: {
       headers: { Authorization: `Bearer ${token}` },
     })
 
-    if (verbose) logger.request('DELETE', delRes.url, delRes.status)
+    emitRequest(ctx, 'DELETE', delRes)
 
     if (delRes.status === 404) return { success: true, cid }
     if (!delRes.ok) {

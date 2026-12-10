@@ -1,4 +1,5 @@
 import type { ReadStream } from 'node:fs'
+import type { Context } from './context.js'
 import type { FileCandidate } from './utils/ipfs/unixfs.js'
 
 export interface FileEntry extends FileCandidate<ReadStream> {
@@ -12,7 +13,7 @@ type AuthArgs = {
 
 export type UploadArgs<T = object> = {
   name: string
-  verbose?: boolean
+  ctx?: Context
   // Pin to `ArrayBuffer` (not `ArrayBufferLike`) so the buffer is usable
   // directly as a `BlobPart` / `BodyInit` without casts.
   bytes: Uint8Array<ArrayBuffer>
@@ -25,7 +26,7 @@ export type UploadArgs<T = object> = {
 export type PinArgs<T = object> = {
   cid: string
   name: string
-  verbose?: boolean
+  ctx?: Context
   first?: boolean
 } & AuthArgs &
   T
@@ -56,13 +57,13 @@ export type PinStatus =
 type StatusArgs<T> = {
   cid: string
   auth: Partial<AuthArgs>
-  verbose?: boolean
+  ctx?: Context
 } & T
 
 type UnpinArgs<T = object> = {
   cid: string
   token: string
-  verbose?: boolean
+  ctx?: Context
 } & T
 
 export type UnpinFunction<T = object> = (

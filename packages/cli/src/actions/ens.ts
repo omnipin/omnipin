@@ -25,7 +25,7 @@ import {
 } from '../utils/ens.js'
 import { parseNumber } from '../utils/env.js'
 import { assertCID } from '../utils/ipfs.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 import { getNonce } from '../utils/safe/constants.js'
 import {
   type EIP3770Address,
@@ -231,6 +231,7 @@ export const ensAction = async ({
         data,
         from,
         gasBuffer: BigInt(gasBuffer),
+        ctx: createCliContext({ verbose: options.verbose }),
       })
 
       logger.info(

@@ -9,9 +9,9 @@ import { type Address, fromPublicKey } from 'ox/Address'
 import type { Hex } from 'ox/Hex'
 import { getPublicKey } from 'ox/Secp256k1'
 import * as Value from 'ox/Value'
+import { type Context, silentContext } from '../context.js'
 import { setTimeout } from '../deps.js'
 import { FILECOIN_MAINNET } from './filecoin-bridge.js'
-import { logger } from './logger.js'
 import { sendTransaction, waitForTransaction } from './tx.js'
 
 export type FilecoinDepositResult = {
@@ -37,14 +37,14 @@ export const depositFilecoinUsdfc = async ({
   amount,
   from,
   waitForBalance = false,
-  verbose,
+  ctx = silentContext,
 }: {
   privateKey: Hex
   amount: string
   /** Wallet address holding the USDfc. Defaults to the signer's address. */
   from?: Address
   waitForBalance?: boolean
-  verbose?: boolean
+  ctx?: Context
 }): Promise<FilecoinDepositResult> => {
   const signer = fromPublicKey(getPublicKey({ privateKey }))
   const owner = (from ?? signer) as Address
@@ -71,11 +71,11 @@ export const depositFilecoinUsdfc = async ({
   }
 
   if (waitForBalance) {
-    logger.info('Waiting for USDfc balance to arrive on Filecoin…')
+    ctx.logger.info('Waiting for USDfc balance to arrive on Filecoin…')
     await waitForUsdfcBalance({
       address: owner,
       minimumAtomic: amountAtomic,
-      verbose,
+      ctx,
     })
   } else {
     // Single check up front so we can surface a friendly error instead of
@@ -94,7 +94,7 @@ export const depositFilecoinUsdfc = async ({
     }
   }
 
-  logger.info(
+  ctx.logger.info(
     `Depositing ${Value.format(amountAtomic, 18)} USDfc to Filecoin Pay`,
   )
 
@@ -121,12 +121,13 @@ export const depositFilecoinUsdfc = async ({
     ...params,
     chainId: filecoinMainnet.id,
     privateKey,
+    ctx,
   })) as Hex
 
-  logger.info(`Deposit tx: ${FILECOIN_MAINNET.explorer}/tx/${depositHash}`)
+  ctx.logger.info(`Deposit tx: ${FILECOIN_MAINNET.explorer}/tx/${depositHash}`)
 
   await waitForTransaction(filProvider[filecoinMainnet.id], depositHash)
-  logger.success('Deposit confirmed')
+  ctx.logger.success('Deposit confirmed')
 
   return { depositTxHash: depositHash, depositedAmount: amountAtomic }
 }
@@ -142,13 +143,13 @@ const waitForUsdfcBalance = async ({
   minimumAtomic,
   maxAttempts = 60,
   intervalMs = 10_000,
-  verbose,
+  ctx = silentContext,
 }: {
   address: Address
   minimumAtomic: bigint
   maxAttempts?: number
   intervalMs?: number
-  verbose?: boolean
+  ctx?: Context
 }): Promise<bigint> => {
   for (let i = 0; i < maxAttempts; i++) {
     const balance = await getUSDfcBalance({
@@ -156,8 +157,8 @@ const waitForUsdfcBalance = async ({
       chain: filecoinMainnet,
     })
     if (balance >= minimumAtomic) return balance
-    if (verbose && i % 5 === 0) {
-      logger.info(
+    if (i % 5 === 0) {
+      ctx.logger.debug(
         `Waiting for USDfc balance (have ${Value.format(balance, 18)}, need ${Value.format(minimumAtomic, 18)})`,
       )
     }

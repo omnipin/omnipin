@@ -4,7 +4,7 @@ import { styleText } from '../deps.js'
 import { MissingDirectoryError } from '../errors.js'
 import { exists, fileSize, walk } from '../utils/fs.js'
 import { packCAR } from '../utils/ipfs.js'
-import { logger } from '../utils/logger.js'
+import { createCliContext, logger } from '../utils/logger.js'
 import { packTAR, tarOutputPath } from '../utils/tar.js'
 
 export type PackActionArgs = Partial<{
@@ -39,7 +39,10 @@ export const packAction = async ({
   // nonsense like `${cwd}${dir}` (e.g. `/tmp` + `/home/u/site` → `/tmp/home/u/site`).
   const normalizedPath = path.resolve(dir)
   const name = customName || path.basename(normalizedPath)
-  const [size, files] = await walk(normalizedPath, verbose && !onlyHash)
+  const [size, files] = await walk(
+    normalizedPath,
+    createCliContext({ verbose: verbose && !onlyHash }),
+  )
 
   if (size === 0) throw new MissingDirectoryError(dir)
   const distName = ['.', 'dist'].includes(dir) ? name : dir

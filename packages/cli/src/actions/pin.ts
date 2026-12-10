@@ -6,7 +6,7 @@ import {
   parseTokensFromEnv,
   tokensToProviderNames,
 } from '../utils/env.js'
-import { deployMessage, logger } from '../utils/logger.js'
+import { createCliContext, deployMessage, logger } from '../utils/logger.js'
 
 type PinActionArgs = Partial<{
   providers: string
@@ -70,7 +70,7 @@ export const pinAction = async ({
         token,
         cid,
         first: false,
-        verbose,
+        ctx: createCliContext({ verbose }),
         baseURL: apiTokens.get('SPEC_URL'),
         chain: apiTokens.get('ALEPH_CHAIN') || 'ETH',
       })
