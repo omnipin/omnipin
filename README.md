@@ -21,6 +21,7 @@ Safe. No sign up required.
 - **Protected with Safe**. Multiple integrations for every security need.
 - **Tiny size**. Less than 1MB single file distribution.
 - **Perfect for automation**. Instant install, CI/CD pipeline templates.
+- **Use it as a library**. [`@omnipin/core`](packages/core) gives your own code the same providers, in Node.js and browsers.
 
 ## Docs
 
