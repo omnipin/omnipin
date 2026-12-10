@@ -10,3 +10,10 @@ overrides:
 
 minimumReleaseAgeExclude:
   - '@jsr/omnipin__foc@0.0.21'
+
+# Release management: `pnpm change` records intents, CI turns them into a
+# "Version packages" PR (`pnpm version -r`) and publishes once it is merged.
+versioning:
+  ignore:
+    - docs
+    - omnipin-monorepo

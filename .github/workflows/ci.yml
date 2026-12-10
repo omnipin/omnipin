@@ -18,3 +18,28 @@ jobs:
         run: pnpm build
       - name: lint
         run: pnpm check
+
+  change-intent:
+    if: github.event_name == 'pull_request' && github.head_ref != 'release/version-packages'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@22
+      # A PR that touches a published package needs a change intent; record
+      # one with `pnpm change`, or `pnpm change <pkg> --bump none` when the
+      # change needs no release.
+      - name: Require a change intent
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if git diff --name-only "$base"...HEAD | grep -qE '^packages/[^/]+/(src/|package\.json$)'; then
+            if ! git diff --name-only --diff-filter=A "$base"...HEAD | grep -qE '^\.changeset/[^/]+\.md$'; then
+              echo '::error::This PR changes a published package but adds no change intent. Run `pnpm change`.'
+              exit 1
+            fi
+          fi
+      - name: Validate change intents
+        run: pnpm change check
