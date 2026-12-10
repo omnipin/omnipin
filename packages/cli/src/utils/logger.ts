@@ -1,7 +1,12 @@
+import {
+  type Context,
+  createContext,
+  type HttpMethod,
+  type OmnipinEvent,
+  type SupportedMethods,
+} from '@omnipin/core'
 import { isTTY } from '../constants.js'
-import { type Context, createContext, type HttpMethod } from '../context.js'
-import { styleText } from '../deps.js'
-import type { SupportedMethods } from '../types.js'
+import { AsciiBar, styleText } from '../deps.js'
 
 const responseStatus = (status: number) => {
   if (status < 300) return styleText('bgGreen', status.toString())
@@ -114,8 +119,10 @@ const finalityCountdown = () => {
  */
 export const createCliContext = ({
   verbose = false,
+  onEvent,
 }: {
   verbose?: boolean
+  onEvent?: (event: OmnipinEvent) => void
 } = {}): Context => {
   const countdown = finalityCountdown()
   return createContext({
@@ -135,6 +142,38 @@ export const createCliContext = ({
           countdown.end()
           break
       }
+      onEvent?.(event)
     },
   })
+}
+
+/**
+ * Progress bar over the providers of a `deploy` or `pin` run, driven by the
+ * library's provider events. `undefined` off a TTY.
+ */
+export const providerProgressBar = (
+  total: number,
+  method?: SupportedMethods,
+): ((event: OmnipinEvent) => void) | undefined => {
+  if (!isTTY) return undefined
+  const bar = new AsciiBar({
+    total,
+    hideCursor: false,
+    enableSpinner: true,
+    width: process.stdout.columns - 30,
+  })
+  let done = 0
+  return (event) => {
+    switch (event.type) {
+      case 'provider:start':
+        bar.update(done, deployMessage(event.name, method ?? event.supported))
+        break
+      case 'provider:skip':
+        bar.update(++done, `⏭ ${event.name} (already pinned)`)
+        break
+      case 'provider:end':
+        bar.update(++done)
+        break
+    }
+  }
 }

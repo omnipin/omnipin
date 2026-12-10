@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { AllProvidersFailedError } from '@omnipin/core'
 import { CLI } from 'spektr'
 import { colorPlugin } from 'spektr/plugins/color.js'
 import { type BridgeActionArgs, bridgeAction } from './actions/bridge.js'
@@ -16,7 +17,7 @@ import {
 import { statusAction } from './actions/status.js'
 import { unpinAction } from './actions/unpin.js'
 import { isTTY } from './constants.js'
-import { AllProvidersFailedError } from './errors.js'
+import { toCliError } from './utils/env.js'
 import { logger } from './utils/logger.js'
 
 const cli = new CLI({ name: 'omnipin', plugins: isTTY ? [colorPlugin] : [] })
@@ -423,13 +424,13 @@ cli.help()
 // logged each underlying error in the action itself; for anything else, log
 // the message before exiting.
 process.on('unhandledRejection', (err) => {
-  if (!(err instanceof AllProvidersFailedError)) logger.error(err)
+  if (!(err instanceof AllProvidersFailedError)) logger.error(toCliError(err))
   process.exitCode = 1
 })
 
 try {
   cli.handle(process.argv.slice(2))
 } catch (err) {
-  if (!(err instanceof AllProvidersFailedError)) logger.error(err)
+  if (!(err instanceof AllProvidersFailedError)) logger.error(toCliError(err))
   process.exitCode = 1
 }

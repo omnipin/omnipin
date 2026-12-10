@@ -190,36 +190,54 @@ importers:
 
   packages/cli:
     devDependencies:
-      '@ipld/car':
-        specifier: ^6.2.1
-        version: 6.2.1
-      '@ipld/dag-pb':
-        specifier: ^4.1.7
-        version: 4.1.7
-      '@jsr/omnipin__foc':
-        specifier: ^0.0.21
-        version: 0.0.21(typescript@7.0.2)
-      '@multiformats/murmur3':
-        specifier: ^2.2.5
-        version: 2.2.8
-      '@omnipin/foc':
-        specifier: npm:@jsr/omnipin__foc@0.0.21
-        version: '@jsr/omnipin__foc@0.0.21(typescript@7.0.2)'
+      '@omnipin/core':
+        specifier: workspace:^
+        version: link:../core
       '@rslib/core':
         specifier: ^1.1.0
         version: 1.1.0(typescript@7.0.2)
       '@size-limit/file':
         specifier: ^14.3.0
         version: 14.3.0(size-limit@14.3.0)
-      '@stauro/filebase-upload':
-        specifier: npm:@jsr/stauro__filebase-upload
-        version: '@jsr/stauro__filebase-upload@1.1.0'
       '@types/node':
         specifier: ^26.2.0
         version: 26.2.0
-      '@types/varint':
-        specifier: ^6.0.3
-        version: 6.0.3
+      nanotar:
+        specifier: ^0.3.0
+        version: 0.3.0
+      ox:
+        specifier: ^1.9.1
+        version: 1.9.1(typescript@7.0.2)
+      prool:
+        specifier: ^0.3.0
+        version: 0.3.0(debug@4.4.3)
+      size-limit:
+        specifier: ^14.3.0
+        version: 14.3.0
+      spektr:
+        specifier: ^0.2.0
+        version: 0.2.0
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/core:
+    dependencies:
+      '@ipld/car':
+        specifier: ^6.2.1
+        version: 6.2.1
+      '@ipld/dag-pb':
+        specifier: ^4.1.7
+        version: 4.1.7
+      '@multiformats/murmur3':
+        specifier: ^2.2.5
+        version: 2.2.8
+      '@omnipin/foc':
+        specifier: npm:@jsr/omnipin__foc@0.0.21
+        version: '@jsr/omnipin__foc@0.0.21(typescript@7.0.2)'
+      '@stauro/filebase-upload':
+        specifier: npm:@jsr/stauro__filebase-upload
+        version: '@jsr/stauro__filebase-upload@1.1.0'
       hamt-sharding:
         specifier: ^3.0.8
         version: 3.0.8
@@ -241,24 +259,22 @@ importers:
       ox:
         specifier: ^1.9.1
         version: 1.9.1(typescript@7.0.2)
-      prool:
-        specifier: ^0.3.0
-        version: 0.3.0(debug@4.4.3)
-      size-limit:
-        specifier: ^14.3.0
-        version: 14.3.0
-      spektr:
-        specifier: ^0.2.0
-        version: 0.2.0
       tinyglobby:
         specifier: ^0.2.15
         version: 0.2.17
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
       varint:
         specifier: ^6.0.0
         version: 6.0.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.2.0
+        version: 26.2.0
+      '@types/varint':
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
 
 packages:
 

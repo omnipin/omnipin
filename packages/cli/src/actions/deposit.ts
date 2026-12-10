@@ -1,15 +1,15 @@
-import { type Address, fromPublicKey } from 'ox/Address'
-import { getPublicKey } from 'ox/Secp256k1'
-import { MissingCLIArgsError, UnknownProviderError } from '../errors.js'
-import { resolveFulaSignerKey, resolveSignerKey } from '../utils/env.js'
-import { depositFilecoinUsdfc } from '../utils/filecoin-deposit.js'
+import { stringifyJson, UnknownProviderError } from '@omnipin/core'
+import { depositFilecoinUsdfc } from '@omnipin/core/filecoin'
 import {
   depositFula,
   detectFulaChain,
   type FulaChainKey,
   isFulaChainKey,
-} from '../utils/fula-deposit.js'
-import { stringifyJson } from '../utils/json.js'
+} from '@omnipin/core/fula'
+import { type Address, fromPublicKey } from 'ox/Address'
+import { getPublicKey } from 'ox/Secp256k1'
+import { MissingCLIArgsError } from '../errors.js'
+import { resolveFulaSignerKey, resolveSignerKey } from '../utils/env.js'
 import { createCliContext, logger } from '../utils/logger.js'
 
 export type DepositActionArgs = Partial<{

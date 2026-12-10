@@ -1,11 +1,16 @@
+import { writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
+import {
+  fileSize,
+  MissingDirectoryError,
+  packCAR,
+  packTAR,
+} from '@omnipin/core'
+import { archivePath, exists, walk } from '@omnipin/core/fs'
 import { isTTY } from '../constants.js'
 import { styleText } from '../deps.js'
-import { MissingDirectoryError } from '../errors.js'
-import { exists, fileSize, walk } from '../utils/fs.js'
-import { packCAR } from '../utils/ipfs.js'
 import { createCliContext, logger } from '../utils/logger.js'
-import { packTAR, tarOutputPath } from '../utils/tar.js'
 
 export type PackActionArgs = Partial<{
   name: string
@@ -39,10 +44,9 @@ export const packAction = async ({
   // nonsense like `${cwd}${dir}` (e.g. `/tmp` + `/home/u/site` → `/tmp/home/u/site`).
   const normalizedPath = path.resolve(dir)
   const name = customName || path.basename(normalizedPath)
-  const [size, files] = await walk(
-    normalizedPath,
-    createCliContext({ verbose: verbose && !onlyHash }),
-  )
+  const outDir = dist ?? tmpdir()
+  const ctx = createCliContext({ verbose: verbose && !onlyHash })
+  const [size, files] = await walk(normalizedPath, ctx)
 
   if (size === 0) throw new MissingDirectoryError(dir)
   const distName = ['.', 'dist'].includes(dir) ? name : dir
@@ -57,23 +61,25 @@ export const packAction = async ({
     // The archive is written to the output directory, which can be the very
     // directory being deployed — a leftover archive from a previous run would
     // then be picked up as site content. Exclude it from the pack.
-    const output = tarOutputPath(name, dist)
+    const output = archivePath(name, outDir, 'swarm')
     const packed = files.filter(
       (file) =>
         path.resolve(normalizedPath, file.path) !== path.resolve(output),
     )
     const packedSize = packed.reduce((total, file) => total + file.size, 0)
 
-    const { bytes } = await packTAR(packed, name, dist)
+    const { bytes } = await packTAR(packed)
+    await writeFile(output, bytes)
 
-    if (!onlyHash && output) {
+    if (!onlyHash) {
       logger.info(`TAR: ${isTTY ? styleText('white', output) : output}`)
     }
 
     return { name, bytes, files: packed, size: packedSize, path: output }
   }
 
-  const { rootCID, bytes } = await packCAR(files, name, dist)
+  const { rootCID, bytes } = await packCAR(files, { ctx })
+  await writeFile(archivePath(name, outDir, 'ipfs'), bytes)
 
   const cid = rootCID.toString()
   if (onlyHash) {

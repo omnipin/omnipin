@@ -1,5 +1,6 @@
-import { DnsLinkError, MissingKeyError } from '../errors.js'
-import { updateDnsLink } from '../utils/dnslink.js'
+import { DnsLinkError } from '@omnipin/core'
+import { updateDnsLink } from '@omnipin/core/dnslink'
+import { MissingKeyError } from '../errors.js'
 import { createCliContext, logger } from '../utils/logger.js'
 
 export const dnsLinkAction = async ({

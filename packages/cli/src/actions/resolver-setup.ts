@@ -1,21 +1,15 @@
 import { randomBytes } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
-import { type Address, checksum, fromPublicKey } from 'ox/Address'
-import { toBigInt } from 'ox/Bytes'
-import type { Hex } from 'ox/Hex'
-import * as Provider from 'ox/Provider'
-import { fromHttp } from 'ox/RpcTransport'
-import { getPublicKey } from 'ox/Secp256k1'
-import { chains, isTTY } from '../constants.js'
-import { styleText } from '../deps.js'
-import { MissingCLIArgsError, MissingKeyError } from '../errors.js'
-import type { ChainName } from '../types.js'
-import { getExactAddress } from '../utils/address/getExactAddress.js'
-import { getEnsResolver } from '../utils/ens/get-resolver.js'
+import type { ChainName } from '@omnipin/core'
+import { chains } from '@omnipin/core'
 import {
+  chainToRpcUrl,
   computeResolverAddress,
   deployProxyData,
+  type EnsName,
   ensv2Addresses,
+  getEnsResolver,
+  getExactAddress,
   grantRootRolesData,
   hasCode,
   hasRootRoles,
@@ -23,19 +17,27 @@ import {
   prepareSetResolverTx,
   ROLE_SET_CONTENTHASH,
   ROLE_SET_CONTENTHASH_ADMIN,
-} from '../utils/ens/permissioned-resolver.js'
-import { chainToRpcUrl, type EnsName } from '../utils/ens.js'
-import { createCliContext, logger } from '../utils/logger.js'
+} from '@omnipin/core/ens'
 import {
   type EIP3770Address,
   getEip3770Address,
   getEip3770NetworkPrefixFromChainId,
-} from '../utils/safe/eip3770.js'
+} from '@omnipin/core/safe'
 import {
   sendTransaction,
   simulateTransaction,
   waitForTransaction,
-} from '../utils/tx.js'
+} from '@omnipin/core/tx'
+import { type Address, checksum, fromPublicKey } from 'ox/Address'
+import { toBigInt } from 'ox/Bytes'
+import type { Hex } from 'ox/Hex'
+import * as Provider from 'ox/Provider'
+import { fromHttp } from 'ox/RpcTransport'
+import { getPublicKey } from 'ox/Secp256k1'
+import { isTTY } from '../constants.js'
+import { styleText } from '../deps.js'
+import { MissingCLIArgsError, MissingKeyError } from '../errors.js'
+import { createCliContext, logger } from '../utils/logger.js'
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const
 

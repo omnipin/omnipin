@@ -1,11 +1,8 @@
 import * as assert from 'node:assert'
 import { afterEach, beforeEach, describe, it } from 'node:test'
+import { UnknownProviderError } from '@omnipin/core'
 import { depositAction } from '../../src/actions/deposit.js'
-import {
-  MissingCLIArgsError,
-  MissingKeyError,
-  UnknownProviderError,
-} from '../../src/errors.js'
+import { MissingCLIArgsError, MissingKeyError } from '../../src/errors.js'
 
 const DUMMY_PK =
   '0x4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318'

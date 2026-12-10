@@ -51,5 +51,5 @@ proof*.txt
 .vitepress/dist
 cache
 # copied into the published packages by prepack
-packages/*/README.md
+packages/cli/README.md
 packages/*/LICENSE

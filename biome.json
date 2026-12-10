@@ -47,5 +47,25 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/core/src/**",
+        "!packages/core/src/fs.ts",
+        "!packages/core/src/hoverfly.ts",
+        "!packages/core/src/internal/hoverfly.ts",
+        "!packages/core/src/utils/fs.ts",
+        "!packages/core/src/utils/hoverfly-daemon.ts",
+        "!packages/core/src/providers/swarm/hoverfly.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          }
+        }
+      }
+    }
+  ]
 }
