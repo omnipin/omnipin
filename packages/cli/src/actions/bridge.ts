@@ -1,17 +1,17 @@
-import type { Address } from 'ox/Address'
-import { fromEther } from 'ox/Value'
-import { MissingCLIArgsError, UnknownProviderError } from '../errors.js'
+import { stringifyJson, UnknownProviderError } from '@omnipin/core'
 import {
   SOURCE_CHAINS as AIOZ_SOURCE_CHAINS,
   type SourceChain as AiozSourceChain,
   bridgeAioz,
-} from '../utils/aioz-bridge.js'
-import { resolveSignerKey } from '../utils/env.js'
+} from '@omnipin/core/aioz'
 import {
   bridgeFilecoin,
   isSourceChainKey as isFilecoinSourceChainKey,
-} from '../utils/filecoin-bridge.js'
-import { stringifyJson } from '../utils/json.js'
+} from '@omnipin/core/filecoin'
+import type { Address } from 'ox/Address'
+import { fromEther } from 'ox/Value'
+import { MissingCLIArgsError } from '../errors.js'
+import { resolveSignerKey } from '../utils/env.js'
 import { createCliContext, logger } from '../utils/logger.js'
 
 export type BridgeActionArgs = Partial<{

@@ -1,3 +1,33 @@
+import type { ChainName } from '@omnipin/core'
+import { assertCID, chains } from '@omnipin/core'
+import {
+  chainToRpcUrl,
+  dnsEncodeName,
+  type EnsName,
+  getEnsResolver,
+  getExactAddress,
+  prepareUpdateEnsArgs,
+  resolveEnsName,
+  setContentHash,
+  setContentHashV2,
+  supportsV2Contenthash,
+} from '@omnipin/core/ens'
+import {
+  type EIP3770Address,
+  generateSafeTransactionSignature,
+  getEip3770Address,
+  getNonce,
+  OperationType,
+  prepareSafeTransactionData,
+  proposeTransaction,
+  type SafeTransactionData,
+} from '@omnipin/core/safe'
+import {
+  SIMULATION_GAS_LIMIT,
+  sendTransaction,
+  simulateTransaction,
+  waitForTransaction,
+} from '@omnipin/core/tx'
 import { encodeData } from 'ox/AbiFunction'
 import { type Address, checksum, fromPublicKey } from 'ox/Address'
 import { type Hex, toBigInt } from 'ox/Hex'
@@ -5,44 +35,11 @@ import * as Provider from 'ox/Provider'
 import { fromHttp } from 'ox/RpcTransport'
 import { getPublicKey } from 'ox/Secp256k1'
 import { toHex } from 'ox/Signature'
-import { chains, isTTY } from '../constants.js'
+import { isTTY } from '../constants.js'
 import { styleText } from '../deps.js'
 import { MissingCLIArgsError, MissingKeyError } from '../errors.js'
-import type { ChainName } from '../types.js'
-import { getExactAddress } from '../utils/address/getExactAddress.js'
-import { getEnsResolver } from '../utils/ens/get-resolver.js'
-import {
-  dnsEncodeName,
-  setContentHashV2,
-  supportsV2Contenthash,
-} from '../utils/ens/permissioned-resolver.js'
-import { resolveEnsName } from '../utils/ens/resolve-name.js'
-import {
-  chainToRpcUrl,
-  type EnsName,
-  prepareUpdateEnsArgs,
-  setContentHash,
-} from '../utils/ens.js'
 import { parseNumber } from '../utils/env.js'
-import { assertCID } from '../utils/ipfs.js'
 import { createCliContext, logger } from '../utils/logger.js'
-import { getNonce } from '../utils/safe/constants.js'
-import {
-  type EIP3770Address,
-  getEip3770Address,
-} from '../utils/safe/eip3770.js'
-import { proposeTransaction } from '../utils/safe/propose.js'
-import { OperationType, type SafeTransactionData } from '../utils/safe/types.js'
-import {
-  generateSafeTransactionSignature,
-  prepareSafeTransactionData,
-} from '../utils/safe.js'
-import {
-  SIMULATION_GAS_LIMIT,
-  sendTransaction,
-  simulateTransaction,
-  waitForTransaction,
-} from '../utils/tx.js'
 
 export type EnsActionArgs = Partial<{
   chain: ChainName
@@ -189,7 +186,7 @@ export const ensAction = async ({
       if (options.verbose) logger.info('Proposing a Safe transaction')
 
       try {
-        await proposeTransaction({
+        const response = await proposeTransaction({
           txData,
           safeAddress: checksum(from),
           safeTxHash,
@@ -198,6 +195,7 @@ export const ensAction = async ({
           chainName: chainName,
           address,
         })
+        if (response) console.log(response)
         const safe = safeAddress.endsWith('.eth')
           ? await resolveEnsName({ name: safeAddress, provider })
           : safeAddress

@@ -1,0 +1,145 @@
+{
+  "name": "@omnipin/core",
+  "version": "0.1.0",
+  "description": "Deploy to IPFS, Filecoin and Swarm from code: the library behind the omnipin CLI",
+  "author": "v1rtl <hi@v1rtl.site>",
+  "license": "MIT",
+  "homepage": "https://github.com/omnipin/omnipin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omnipin/omnipin.git",
+    "directory": "packages/core"
+  },
+  "keywords": [
+    "ipfs",
+    "filecoin",
+    "swarm",
+    "pinning",
+    "deploy",
+    "ens"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./providers": "./src/providers/index.ts",
+    "./fs": "./src/fs.ts",
+    "./ipfs": "./src/ipfs.ts",
+    "./swarm": "./src/swarm.ts",
+    "./ens": "./src/ens.ts",
+    "./safe": "./src/safe.ts",
+    "./dnslink": "./src/dnslink.ts",
+    "./tx": "./src/tx.ts",
+    "./filecoin": "./src/filecoin.ts",
+    "./aioz": "./src/aioz.ts",
+    "./fula": "./src/fula.ts",
+    "./hoverfly": "./src/hoverfly.ts",
+    "./internal/hoverfly": {
+      "node": "./src/internal/hoverfly.ts",
+      "default": "./src/internal/hoverfly.browser.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./providers": {
+        "types": "./dist/providers/index.d.ts",
+        "default": "./dist/providers/index.js"
+      },
+      "./fs": {
+        "types": "./dist/fs.d.ts",
+        "default": "./dist/fs.js"
+      },
+      "./ipfs": {
+        "types": "./dist/ipfs.d.ts",
+        "default": "./dist/ipfs.js"
+      },
+      "./swarm": {
+        "types": "./dist/swarm.d.ts",
+        "default": "./dist/swarm.js"
+      },
+      "./ens": {
+        "types": "./dist/ens.d.ts",
+        "default": "./dist/ens.js"
+      },
+      "./safe": {
+        "types": "./dist/safe.d.ts",
+        "default": "./dist/safe.js"
+      },
+      "./dnslink": {
+        "types": "./dist/dnslink.d.ts",
+        "default": "./dist/dnslink.js"
+      },
+      "./tx": {
+        "types": "./dist/tx.d.ts",
+        "default": "./dist/tx.js"
+      },
+      "./filecoin": {
+        "types": "./dist/filecoin.d.ts",
+        "default": "./dist/filecoin.js"
+      },
+      "./aioz": {
+        "types": "./dist/aioz.d.ts",
+        "default": "./dist/aioz.js"
+      },
+      "./fula": {
+        "types": "./dist/fula.d.ts",
+        "default": "./dist/fula.js"
+      },
+      "./hoverfly": {
+        "types": "./dist/hoverfly.d.ts",
+        "default": "./dist/hoverfly.js"
+      },
+      "./internal/hoverfly": {
+        "node": {
+          "types": "./dist/internal/hoverfly.d.ts",
+          "default": "./dist/internal/hoverfly.js"
+        },
+        "default": {
+          "types": "./dist/internal/hoverfly.browser.d.ts",
+          "default": "./dist/internal/hoverfly.browser.js"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "cp ../../LICENSE . && pnpm build",
+    "types": "tsc --noEmit",
+    "test": "node --experimental-test-module-mocks --import ./test/register.ts --test 'test/**/*.test.ts'",
+    "test:report": "mkdir -p coverage && node --experimental-test-module-mocks --import ./test/register.ts --test --experimental-test-coverage --test-coverage-include='src/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'test/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@ipld/car": "^6.2.1",
+    "@ipld/dag-pb": "^4.1.7",
+    "@multiformats/murmur3": "^2.2.5",
+    "@omnipin/foc": "npm:@jsr/omnipin__foc@0.0.21",
+    "@stauro/filebase-upload": "npm:@jsr/stauro__filebase-upload",
+    "hamt-sharding": "^3.0.8",
+    "interface-blockstore": "^7.0.1",
+    "interface-store": "^8.0.0",
+    "ipfs-unixfs": "^13.1.2",
+    "multiformats": "^14.0.0",
+    "nanotar": "^0.3.0",
+    "ox": "^1.9.1",
+    "tinyglobby": "^0.2.15",
+    "varint": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "@types/varint": "^6.0.3",
+    "typescript": "^7.0.2"
+  }
+}

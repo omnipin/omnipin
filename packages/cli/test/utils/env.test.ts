@@ -1,12 +1,25 @@
 import * as assert from 'node:assert'
 import { afterEach, describe, it } from 'node:test'
+import {
+  AllProvidersFailedError,
+  MissingConfigError,
+  NoProvidersError,
+  PROVIDERS,
+  ProviderNotConfiguredError,
+  UnknownProviderError,
+} from '@omnipin/core'
 import { MissingKeyError } from '../../src/errors.js'
 import {
   findEnvVarProviderName,
   parseBoolean,
   parseNumber,
   parseTokensFromEnv,
+  providerIdsFromNames,
+  providersFromEnv,
+  resolveCliProviders,
   resolveSignerKey,
+  TOKEN_ENV,
+  toCliError,
   tokensToProviderNames,
 } from '../../src/utils/env.js'
 
@@ -159,6 +172,114 @@ describe('env utils', () => {
         () => resolveSignerKey('Filecoin'),
         /OMNIPIN_FILECOIN_TOKEN/,
       )
+    })
+  })
+
+  describe('TOKEN_ENV', () => {
+    it('covers every provider in the registry', () => {
+      assert.deepStrictEqual(
+        Object.keys(TOKEN_ENV).sort(),
+        Object.keys(PROVIDERS).sort(),
+      )
+    })
+  })
+
+  describe('providersFromEnv', () => {
+    it('builds typed config from env vars and flags', () => {
+      const env = new Map([
+        ['PINATA_TOKEN', 'pinata'],
+        ['AIOZ_TOKEN', 'key:secret'],
+        ['FILEBASE_TOKEN', 'filebase'],
+        ['FILEBASE_BUCKET_NAME', 'bucket'],
+        ['FILECOIN_TOKEN', '0xabc'],
+        ['FILECOIN_SP_ADDRESS', '0xsp'],
+        ['FILECOIN_FINDPIECE_TIMEOUT_MS', '60000'],
+        ['HOVERFLY_TOKEN', 'batch'],
+        ['HOVERFLY_KEY', '0xkey'],
+        ['HOVERFLY_DEPTH', '20'],
+        ['HOVERFLY_NO_OWNER_CHECK', 'yes'],
+        ['SIMPLEPAGE_TOKEN', 'site.eth'],
+      ])
+      const config = providersFromEnv(env, { filecoinChain: 'calibration' })
+      assert.deepStrictEqual(config.pinata, { token: 'pinata' })
+      assert.deepStrictEqual(config.aioz, {
+        apiKey: 'key',
+        apiSecret: 'secret',
+      })
+      assert.deepStrictEqual(config.filebase, {
+        token: 'filebase',
+        bucketName: 'bucket',
+      })
+      assert.strictEqual(config.filecoin?.chain, 'calibration')
+      assert.strictEqual(config.filecoin?.providerAddress, '0xsp')
+      assert.strictEqual(config.filecoin?.findPieceTimeoutMs, 60_000)
+      assert.strictEqual(config.hoverfly?.depth, 20)
+      assert.strictEqual(config.hoverfly?.skipOwnerCheck, true)
+      assert.deepStrictEqual(config.simplepage, { domain: 'site.eth' })
+      assert.strictEqual(config.lighthouse, undefined)
+    })
+
+    it('rejects unknown provider tokens', () => {
+      assert.throws(
+        () => providersFromEnv(new Map([['FAKE_TOKEN', 'x']])),
+        UnknownProviderError,
+      )
+    })
+  })
+
+  describe('providerIdsFromNames', () => {
+    it('maps display names to provider IDs', () => {
+      assert.deepStrictEqual(providerIdsFromNames('Pinata, 4EVERLAND'), [
+        'pinata',
+        '4everland',
+      ])
+      assert.throws(() => providerIdsFromNames('Nope'), /Unknown provider/)
+    })
+  })
+
+  describe('resolveCliProviders', () => {
+    it('throws NoProvidersError without tokens', () => {
+      process.env = {}
+      assert.throws(() => resolveCliProviders(), NoProvidersError)
+    })
+
+    it('names the missing token for a listed provider', () => {
+      process.env = { OMNIPIN_PINATA_TOKEN: 'p' }
+      assert.throws(
+        () => resolveCliProviders('Lighthouse'),
+        /OMNIPIN_LIGHTHOUSE_TOKEN is missing/,
+      )
+    })
+
+    it('requires OMNIPIN_SPEC_URL for the Spec provider', () => {
+      process.env = { OMNIPIN_SPEC_TOKEN: 's' }
+      assert.throws(() => resolveCliProviders(), /OMNIPIN_SPEC_URL is missing/)
+    })
+  })
+
+  describe('toCliError', () => {
+    it('names the env var behind a missing config field', () => {
+      const error = toCliError(new MissingConfigError('Filebase', 'bucketName'))
+      assert.ok(error instanceof MissingKeyError)
+      assert.match(error.message, /OMNIPIN_FILEBASE_BUCKET_NAME/)
+      assert.match(
+        (toCliError(new ProviderNotConfiguredError('Pinata')) as Error).message,
+        /OMNIPIN_PINATA_TOKEN/,
+      )
+    })
+
+    it('rewrites the errors inside AllProvidersFailedError', () => {
+      const error = toCliError(
+        new AllProvidersFailedError('deploy', [
+          new MissingConfigError('Hoverfly', 'key'),
+        ]),
+      ) as AllProvidersFailedError
+      assert.match(error.errors[0].message, /OMNIPIN_HOVERFLY_KEY/)
+    })
+
+    it('passes other errors through', () => {
+      const error = new Error('boom')
+      assert.strictEqual(toCliError(error), error)
     })
   })
 })
