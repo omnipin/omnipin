@@ -264,6 +264,10 @@ export default withMermaid({
             text: 'Agent Skill',
             link: '/docs/agent',
           },
+          {
+            text: 'Library',
+            link: '/docs/sdk',
+          },
         ],
       },
       {

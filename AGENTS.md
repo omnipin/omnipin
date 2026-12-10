@@ -2,20 +2,31 @@
 
 Guidelines for agentic coding agents operating in this repository.
 
+The repo is a pnpm workspace:
+
+- `packages/core`: `@omnipin/core`, the library (providers, packing, ENS, Safe, bridges)
+- `packages/cli`: `omnipin`, the CLI. It reads `OMNIPIN_*` env vars and bundles core into one file
+- `docs`: the VitePress site (private)
+
 ---
 
 ## 1. Build, Lint, and Test Commands
 
 ```bash
 pnpm install         # Install dependencies
-pnpm build           # Build with rslib to dist/
-pnpm types           # TypeScript type checking
+pnpm build           # Build core (tsc to dist/) and the CLI (rslib to dist/)
+pnpm types           # TypeScript type checking in every package
 pnpm check           # Biome linter/formatter
-pnpm test:report     # Run tests with coverage
 pnpm test            # Run all tests
+pnpm test:report     # Run tests with coverage
+
+# One package / one file (run inside packages/<name>)
+pnpm --filter @omnipin/core test
 node --experimental-test-module-mocks --import ./test/register.ts --test path  # Run specific test file
 node --env-file=.env.local --experimental-test-module-mocks --import ./test/register.ts --test path  # With env vars
 ```
+
+During development `@omnipin/core` resolves to its TypeScript sources (`exports` in `packages/core/package.json`); `publishConfig.exports` swaps in `dist/` on publish.
 
 ---
 
@@ -28,8 +39,14 @@ node --env-file=.env.local --experimental-test-module-mocks --import ./test/regi
 
 ### Imports
 - Use explicit `.js` extensions for local imports: `import { foo } from './bar.js'`
+- The CLI imports core through its entry points (`@omnipin/core`, `@omnipin/core/ens`, ...), never through relative paths
 - Group order: Node built-ins → External packages → Internal modules
 - Use `import type` for type-only imports
+
+### Library rules (`packages/core`)
+- No `console.*`, `process.env` or `process.stdout`. Log through `ctx.logger`, report progress through `ctx.emit`, and take settings as parameters
+- No Node.js built-ins outside `src/fs.ts`, `src/hoverfly.ts`, `src/internal/hoverfly.ts`, `src/utils/fs.ts`, `src/utils/hoverfly-daemon.ts` and `src/providers/swarm/hoverfly.ts`. Biome's `noNodejsModules` enforces this
+- Error messages talk about config fields, not env vars. The CLI translates them (`toCliError` in `packages/cli/src/utils/env.ts`)
 
 ### Types
 - Use TypeScript for all new code
@@ -52,27 +69,29 @@ node --env-file=.env.local --experimental-test-module-mocks --import ./test/regi
 - `statusOn{Provider}` - status check function
 
 ### Error Handling
-Use custom error classes from `src/errors.ts`:
+Use custom error classes from `packages/core/src/errors.ts`:
 ```typescript
 throw new DeployError(providerName, errorMessage)
 throw new UploadNotSupportedError(providerName)
-throw new MissingKeyError('PROVIDER_KEY')
+throw new MissingConfigError(providerName, 'bucketName')
 ```
+The CLI-only `MissingKeyError` and `MissingCLIArgsError` live in `packages/cli/src/errors.ts`.
 
 ---
 
 ## 3. Writing Providers
 
-Create provider file at `src/providers/ipfs/{provider}.ts`:
+Create provider file at `packages/core/src/providers/ipfs/{provider}.ts`:
 
 ```typescript
+import { emitRequest, silentContext } from '../../context.js'
 import { DeployError, UploadNotSupportedError } from '../../errors.js'
 import type { UploadFunction } from '../../types.js'
 
 const providerName = 'ProviderName'
 
-export const uploadOnProvider: UploadFunction = async ({
-  first, token, verbose, name = '', cid
+export const pinOnProvider: UploadFunction = async ({
+  first, token, ctx = silentContext, name = '', cid
 }) => {
   if (first) throw new UploadNotSupportedError(providerName)
 
@@ -85,7 +104,7 @@ export const uploadOnProvider: UploadFunction = async ({
     body: JSON.stringify({ cid, name }),
   })
 
-  if (verbose) logger.request('POST', res.url, res.status)
+  emitRequest(ctx, 'POST', res)
 
   const json = await res.json()
   if (!res.ok) {
@@ -96,26 +115,35 @@ export const uploadOnProvider: UploadFunction = async ({
 }
 ```
 
-Register in `src/constants.ts` with `{PROVIDER}_TOKEN` key:
+Use `ctx.logger.debug` for detail that only `--verbose` should show, and `ctx.logger.info` for progress the user always sees.
+
+Register it in `packages/core/src/providers/index.ts`: add its typed config to `ProvidersConfig`, and an entry to `PROVIDERS` that maps the config onto the provider function:
 ```typescript
-export const PROVIDERS = {
-  PROVIDER_TOKEN: {
+export type ProvidersConfig = {
+  provider?: { token: string }
+}
+
+export const PROVIDERS: Registry = {
+  provider: {
     name: 'ProviderName',
-    upload: uploadOnProvider,
-    supported: 'pin' | 'upload' | 'both',
-    protocol: 'ipfs' | 'swarm',
+    protocol: 'ipfs', // or 'swarm'
+    supported: 'pin', // 'pin' | 'upload' | 'both'
+    upload: ({ token }, args) => pinOnProvider({ ...withBytes(args), token }),
   },
 }
 ```
+
+Then wire up the CLI in `packages/cli/src/utils/env.ts`: add the token env var to `TOKEN_ENV`, and read any extra env vars in `providersFromEnv`.
 
 ---
 
 ## 4. Tests
 
-- Test files: `test/providers/<provider>.test.ts`
+- Core tests live in `packages/core/test/` (`providers/<provider>.test.ts`, `utils/`), CLI tests in `packages/cli/test/`
 - Use the `node:test` runner with `node:assert`
 - Use CIDv1 for test CIDs (`bafybe...`)
 - Skip live API tests if no token: pass `{ skip: !hasToken }` to `it()`
+- Test `deploy` / `pin` / `status` / `unpin` with the stub providers in `packages/core/test/helpers/providers.ts`
 
 ```typescript
 import * as assert from 'node:assert'
@@ -128,7 +156,7 @@ const hasToken = Boolean(process.env.OMNIPIN_PROVIDER_TOKEN)
 describe('ProviderName', () => {
   it('should throw if first provider', async () => {
     await assert.rejects(
-      pinOnProvider({ first: true, token: 'key', cid: '...', name: 'test', car: new Blob(), size: 0 }),
+      pinOnProvider({ first: true, token: 'key', cid: '...', name: 'test', bytes: new Uint8Array(), size: 0 }),
       UploadNotSupportedError,
     )
   })
@@ -143,7 +171,7 @@ describe('ProviderName', () => {
 
 ## 5. Environment Variables
 
-Tokens use prefix `OMNIPIN_`:
+The CLI reads tokens with the `OMNIPIN_` prefix (the library takes them as config):
 ```
 OMNIPIN_PINATA_TOKEN=xxx
 OMNIPIN_AIOZ_TOKEN=api_key:api_secret
@@ -154,20 +182,21 @@ OMNIPIN_AIOZ_TOKEN=api_key:api_secret
 ## 6. Project Structure
 
 ```
-/src
-  /actions        # CLI actions (deploy, pin, status)
-  /providers/ipfs # IPFS providers (pinata, lighthouse, aioz)
-  /providers/swarm# Swarm providers (bee, swarmy)
-  /utils          # Utility functions
-  constants.ts    # Provider registry
-  errors.ts       # Custom error classes
-  types.ts        # Core type definitions
+/packages/core/src
+  index.ts        # Main entry: create, deploy/pin/status/unpin, registry, errors
+  create.ts       # create() client
+  deploy.ts       # deploy orchestration
+  pin.ts          # pin, status, unpin
+  context.ts      # Logger, events, createContext
+  fs.ts           # @omnipin/core/fs (Node.js only)
+  *.ts            # Other entry points (ens, safe, ipfs, swarm, ...)
+  /providers      # Provider registry (index.ts), /ipfs and /swarm providers
+  /utils          # Packing, ENS, Safe, bridges, deposits
+/packages/cli/src
   cli.ts          # CLI entry point
-
-/test
-  /providers      # Provider tests
-  /utils          # Utility tests
-dist/             # Build output
+  /actions        # CLI actions (deploy, pin, status, ...)
+  /utils          # env → config mapping, logger, progress bar
+/docs             # VitePress site
 ```
 
 ---
@@ -180,7 +209,10 @@ dist/             # Build output
 - `both` - Both upload and pin supported
 
 ### Token Parsing
-Tokens are parsed in `src/utils/env.ts`. The `OMNIPIN_` prefix is stripped.
+The CLI parses `OMNIPIN_*` env vars in `packages/cli/src/utils/env.ts` and turns them into a `ProvidersConfig` with `providersFromEnv`.
+
+### Releases
+Record every change to a published package with `pnpm change` (or `pnpm change <pkg> --bump none` when it needs no release). CI turns pending intents into a "Version packages" PR; merging it stages the new versions on npm, which go live after `pnpm stage approve`.
 
 ### Documentation
 Use `context7` tools to search docs when needed.
