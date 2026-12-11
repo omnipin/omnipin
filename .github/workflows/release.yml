@@ -71,6 +71,12 @@ jobs:
             [ -f "$dir/deno.json" ] || continue
             spec="$(jq -r '.name + "@" + .version' "$manifest")"
             case " $SPECS " in *" $spec "*) ;; *) continue ;; esac
+            # Skip versions a previous, partly failed run already published
+            name="$(jq -r .name "$dir/deno.json")"
+            version="$(jq -r .version "$manifest")"
+            if curl -fsS "https://jsr.io/$name/meta.json" | jq -e --arg v "$version" '.versions | has($v)' > /dev/null; then
+              continue
+            fi
             (cd "$dir" && deno publish --set-version "$(jq -r .version package.json)" --allow-dirty --allow-slow-types)
           done
 
@@ -90,7 +96,7 @@ jobs:
             fi
           done
           if [ ${#filters[@]} -gt 0 ]; then
-            pnpm stage publish -r --batch "${filters[@]}"
+            pnpm stage publish -r "${filters[@]}"
           fi
 
       - name: Tag and create GitHub releases
