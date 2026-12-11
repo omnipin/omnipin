@@ -1,6 +1,6 @@
 {
   "name": "@omnipin/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deploy to IPFS, Filecoin and Swarm from code: the library behind the omnipin CLI",
   "author": "v1rtl <hi@v1rtl.site>",
   "license": "MIT",

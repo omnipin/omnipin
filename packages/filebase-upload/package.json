@@ -1,6 +1,6 @@
 {
   "name": "@omnipin/filebase-upload",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Minimal library to upload files on Filebase S3 API. Partially based on AWS SDK v3.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/omnipin/omnipin/tree/main/packages/filebase-upload",

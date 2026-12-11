@@ -2,15 +2,32 @@
   dir: packages/core
   intents:
     - funny-rocks-learn
+"@omnipin/core@0.1.1":
+  dir: packages/core
+  intents:
+    - angry-bees-serve
 "@omnipin/filebase-upload@1.2.0":
   dir: packages/filebase-upload
   intents:
     - afraid-tips-swim
+"@omnipin/filebase-upload@1.2.1":
+  dir: packages/filebase-upload
+  intents:
+    - curly-emus-own
 "@omnipin/foc@0.0.22":
   dir: packages/foc
   intents:
     - pretty-donkeys-lick
+"@omnipin/foc@0.0.23":
+  dir: packages/foc
+  intents:
+    - silly-owls-cheat
 omnipin@4.0.5:
   dir: packages/cli
   intents:
     - new-planes-smoke
+omnipin@4.0.6:
+  dir: packages/cli
+  intents:
+    - giant-moons-travel
+    - rare-geckos-thank
