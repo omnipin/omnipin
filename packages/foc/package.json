@@ -1,0 +1,74 @@
+{
+  "name": "@omnipin/foc",
+  "version": "0.0.22",
+  "description": "TypeScript toolkit for the Filecoin Onchain Cloud",
+  "license": "MIT",
+  "homepage": "https://github.com/omnipin/omnipin/tree/main/packages/foc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omnipin/omnipin.git",
+    "directory": "packages/foc"
+  },
+  "keywords": [
+    "filecoin",
+    "foc",
+    "pdp",
+    "ox"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./fil-pay": {
+      "types": "./dist/fil-pay/index.d.ts",
+      "default": "./dist/fil-pay/index.js"
+    },
+    "./warm-storage": {
+      "types": "./dist/warm-storage/index.d.ts",
+      "default": "./dist/warm-storage/index.js"
+    },
+    "./data-set": {
+      "types": "./dist/data-set/index.d.ts",
+      "default": "./dist/data-set/index.js"
+    },
+    "./sp-registry": {
+      "types": "./dist/sp-registry/index.d.ts",
+      "default": "./dist/sp-registry/index.js"
+    },
+    "./pdp-api": {
+      "types": "./dist/pdp-api/index.d.ts",
+      "default": "./dist/pdp-api/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "default": "./dist/utils/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "pnpm build",
+    "prepack": "cp ../../LICENSE .",
+    "types": "tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
+    "test:report": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-exclude=src/**/*.test.ts --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info src/**/*.test.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "multiformats": "^14.0.8",
+    "ox": "^1.9.1",
+    "varint": "^6.0.0"
+  },
+  "devDependencies": {
+    "@ipld/car": "^6.2.1",
+    "@types/node": "^26.2.0",
+    "@types/varint": "^6.0.3",
+    "typescript": "^7.0.2"
+  }
+}

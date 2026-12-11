@@ -52,6 +52,9 @@
     {
       "includes": [
         "packages/core/src/**",
+        "packages/foc/src/**",
+        "packages/filebase-upload/src/**",
+        "!packages/foc/src/**/*.test.ts",
         "!packages/core/src/fs.ts",
         "!packages/core/src/hoverfly.ts",
         "!packages/core/src/internal/hoverfly.ts",

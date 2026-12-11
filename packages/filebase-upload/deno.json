@@ -1,0 +1,12 @@
+{
+  "name": "@omnipin/filebase-upload",
+  "license": "Apache-2.0",
+  "exports": "./src/mod.ts",
+  "imports": {
+    "@noble/hashes": "npm:@noble/hashes@^2.4.0",
+    "@smithy/types": "npm:@smithy/types@^4.21.0"
+  },
+  "publish": {
+    "include": ["src", "README.md", "LICENSE"]
+  }
+}

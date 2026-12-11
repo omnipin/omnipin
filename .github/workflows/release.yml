@@ -62,6 +62,26 @@ jobs:
           for spec in $SPECS; do filters+=(--filter "${spec%@*}"); done
           pnpm stage publish -r --batch "${filters[@]}"
 
+      - uses: denoland/setup-deno@v2
+        if: steps.unpublished.outputs.specs != ''
+        with:
+          deno-version: v2.x
+
+      # Packages with a deno.json also go to JSR. JSR has no staging, so these
+      # versions are live right away.
+      - name: Publish to JSR
+        if: steps.unpublished.outputs.specs != ''
+        env:
+          SPECS: ${{ steps.unpublished.outputs.specs }}
+        run: |
+          for manifest in packages/*/package.json; do
+            dir="$(dirname "$manifest")"
+            [ -f "$dir/deno.json" ] || continue
+            spec="$(jq -r '.name + "@" + .version' "$manifest")"
+            case " $SPECS " in *" $spec "*) ;; *) continue ;; esac
+            (cd "$dir" && deno publish --set-version "$(jq -r .version package.json)" --allow-dirty --allow-slow-types)
+          done
+
       - name: Tag and create GitHub releases
         if: steps.unpublished.outputs.specs != ''
         env:

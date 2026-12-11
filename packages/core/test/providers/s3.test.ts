@@ -6,7 +6,7 @@ const success = new Response(null, { status: 200 })
 const failure = new Response('mock', { status: 400 })
 
 let response: Response
-mock.module('@stauro/filebase-upload', {
+mock.module('@omnipin/filebase-upload', {
   namedExports: { uploadCar: async () => response },
 })
 // Loaded after the mock is registered, so s3.ts binds the stubbed uploadCar.
