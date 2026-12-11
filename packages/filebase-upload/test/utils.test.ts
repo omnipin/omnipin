@@ -1,7 +1,8 @@
 import * as assert from 'node:assert'
-import { describe, it } from 'node:test'
+import { afterEach, describe, it } from 'node:test'
 import type { HttpRequest } from '@smithy/types'
 import {
+  createBucket,
   fromEnv,
   generateFilebaseRequestOptions,
   parseUrl,
@@ -89,5 +90,46 @@ describe('generateFilebaseRequestOptions', () => {
 describe('fromEnv', () => {
   it('should throw if no token is provided', () => {
     assert.throws(() => fromEnv('lol')())
+  })
+})
+
+describe('createBucket', () => {
+  const token = btoa('key:secret')
+  const originalFetch = globalThis.fetch
+  afterEach(() => {
+    globalThis.fetch = originalFetch
+  })
+
+  const stubFetch = (status: number, body = '') => {
+    const calls: RequestInit[] = []
+    globalThis.fetch = ((_url: string, init: RequestInit) => {
+      calls.push(init)
+      return Promise.resolve(new Response(body, { status }))
+    }) as typeof fetch
+    return calls
+  }
+
+  it('should sign with a valid x-amz-date', async () => {
+    const calls = stubFetch(200)
+    await createBucket({ bucketName: 'b', token })
+    const headers = calls[0]?.headers as Record<string, string> | undefined
+    const date = headers?.['X-Amz-Date']
+    assert.match(date ?? '', /^\d{8}T\d{6}Z$/)
+  })
+
+  it('should throw the S3 error when creation fails', async () => {
+    stubFetch(
+      409,
+      '<Error><Code>BucketAlreadyExists</Code><Message>The requested bucket name is not available.</Message></Error>',
+    )
+    await assert.rejects(
+      createBucket({ bucketName: 'b', token }),
+      /Failed to create bucket "b": BucketAlreadyExists The requested bucket name is not available\./,
+    )
+  })
+
+  it('should accept a bucket the caller already owns', async () => {
+    stubFetch(409, '<Error><Code>BucketAlreadyOwnedByYou</Code></Error>')
+    await assert.doesNotReject(createBucket({ bucketName: 'b', token }))
   })
 })
