@@ -2,6 +2,7 @@ import {
   createDataSetPayload,
   createUploadPiecesPayload,
   getClientDataSets,
+  getReusableDataSets,
 } from '@omnipin/foc/data-set'
 import {
   depositWithPermitAndApproveOperatorWriteParameters,
@@ -41,7 +42,6 @@ import {
   simulateTransaction,
   waitForTransaction,
 } from '../../utils/tx.js'
-import { getReusableDataSets } from './filecoin-datasets.js'
 
 const providerName = 'Filecoin'
 
