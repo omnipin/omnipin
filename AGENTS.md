@@ -6,6 +6,8 @@ The repo is a pnpm workspace:
 
 - `packages/core`: `@omnipin/core`, the library (providers, packing, ENS, Safe, bridges)
 - `packages/cli`: `omnipin`, the CLI. It reads `OMNIPIN_*` env vars and bundles core into one file
+- `packages/foc`: `@omnipin/foc`, Filecoin Onchain Cloud toolkit (npm and JSR)
+- `packages/filebase-upload`: `@omnipin/filebase-upload`, Filebase S3 uploads (npm and JSR)
 - `docs`: the VitePress site (private)
 
 ---
@@ -28,6 +30,8 @@ node --env-file=.env.local --experimental-test-module-mocks --import ./test/regi
 
 During development `@omnipin/core` resolves to its TypeScript sources (`exports` in `packages/core/package.json`); `publishConfig.exports` swaps in `dist/` on publish.
 
+`@omnipin/foc` and `@omnipin/filebase-upload` resolve to their built `dist/`, because core is compiled with `tsc`. `pnpm install` builds them (`prepare`); rebuild with `pnpm --filter @omnipin/foc build` after editing them. Both are also published to JSR, so their sources import each other with `.ts` extensions (rewritten to `.js` at build), and `deno.json` holds the JSR config. foc keeps its tests next to the sources (`src/**/*.test.ts`).
+
 ---
 
 ## 2. Code Style Guidelines
@@ -45,6 +49,7 @@ During development `@omnipin/core` resolves to its TypeScript sources (`exports`
 
 ### Library rules (`packages/core`)
 - No `console.*`, `process.env` or `process.stdout`. Log through `ctx.logger`, report progress through `ctx.emit`, and take settings as parameters
+- The same rules apply to `packages/foc` and `packages/filebase-upload`
 - No Node.js built-ins outside `src/fs.ts`, `src/hoverfly.ts`, `src/internal/hoverfly.ts`, `src/utils/fs.ts`, `src/utils/hoverfly-daemon.ts` and `src/providers/swarm/hoverfly.ts`. Biome's `noNodejsModules` enforces this
 - Error messages talk about config fields, not env vars. The CLI translates them (`toCliError` in `packages/cli/src/utils/env.ts`)
 
@@ -196,6 +201,8 @@ OMNIPIN_AIOZ_TOKEN=api_key:api_secret
   cli.ts          # CLI entry point
   /actions        # CLI actions (deploy, pin, status, ...)
   /utils          # env → config mapping, logger, progress bar
+/packages/foc/src      # @omnipin/foc, one directory per entry point (fil-pay, warm-storage, ...)
+/packages/filebase-upload/src  # @omnipin/filebase-upload
 /docs             # VitePress site
 ```
 
@@ -212,7 +219,7 @@ OMNIPIN_AIOZ_TOKEN=api_key:api_secret
 The CLI parses `OMNIPIN_*` env vars in `packages/cli/src/utils/env.ts` and turns them into a `ProvidersConfig` with `providersFromEnv`.
 
 ### Releases
-Record every change to a published package with `pnpm change` (or `pnpm change <pkg> --bump none` when it needs no release). CI turns pending intents into a "Version packages" PR; merging it stages the new versions on npm, which go live after `pnpm stage approve`.
+Record every change to a published package with `pnpm change` (or `pnpm change <pkg> --bump none` when it needs no release). CI turns pending intents into a "Version packages" PR; merging it stages the new versions on npm, which go live after `pnpm stage approve`. Packages with a `deno.json` are published to JSR in the same run.
 
 ### Documentation
 Use `context7` tools to search docs when needed.

@@ -1,4 +1,4 @@
-import { uploadCar } from '@stauro/filebase-upload'
+import { uploadCar } from '@omnipin/filebase-upload'
 import { emitRequest, silentContext } from '../../context.js'
 import { DeployError } from '../../errors.js'
 import type { UploadArgs } from '../../types.js'

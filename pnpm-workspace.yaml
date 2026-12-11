@@ -4,12 +4,11 @@ packages:
 
 allowBuilds:
   esbuild: true
+  # Pulled in by ipfs-car in filebase-upload tests; its postinstall is not needed
+  protobufjs: false
 
 overrides:
   safer-buffer: npm:@socketregistry/safer-buffer@^1
-
-minimumReleaseAgeExclude:
-  - '@jsr/omnipin__foc@0.0.21'
 
 # Release management: `pnpm change` records intents, CI turns them into a
 # "Version packages" PR (`pnpm version -r`) and publishes once it is merged.

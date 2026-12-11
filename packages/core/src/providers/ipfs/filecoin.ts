@@ -1,5 +1,3 @@
-// biome-ignore lint/correctness/noNodejsModules: switch to randomInt from @omnipin/foc/utils once foc 0.0.22 is on npm
-import { randomInt } from 'node:crypto'
 import {
   createDataSetPayload,
   createUploadPiecesPayload,
@@ -26,6 +24,7 @@ import {
   filecoinCalibration,
   filecoinMainnet,
   filProvider,
+  randomInt,
 } from '@omnipin/foc/utils'
 import { getUploadCosts } from '@omnipin/foc/warm-storage'
 import { AbiParameters } from 'ox'

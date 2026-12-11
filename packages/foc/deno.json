@@ -1,0 +1,22 @@
+{
+  "name": "@omnipin/foc",
+  "license": "MIT",
+  "exports": {
+    "./fil-pay": "./src/fil-pay/index.ts",
+    "./warm-storage": "./src/warm-storage/index.ts",
+    "./data-set": "./src/data-set/index.ts",
+    "./sp-registry": "./src/sp-registry/index.ts",
+    "./pdp-api": "./src/pdp-api/index.ts",
+    "./utils": "./src/utils/index.ts"
+  },
+  "imports": {
+    "@noble/hashes": "npm:@noble/hashes@^2.4.0",
+    "multiformats": "npm:multiformats@^14.0.8",
+    "ox": "npm:ox@^1.9.1",
+    "varint": "npm:varint@^6.0.0"
+  },
+  "publish": {
+    "include": ["src", "README.md"],
+    "exclude": ["src/**/*.test.ts"]
+  }
+}

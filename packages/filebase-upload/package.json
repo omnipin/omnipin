@@ -1,0 +1,51 @@
+{
+  "name": "@omnipin/filebase-upload",
+  "version": "1.2.0",
+  "description": "Minimal library to upload files on Filebase S3 API. Partially based on AWS SDK v3.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/omnipin/omnipin/tree/main/packages/filebase-upload",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omnipin/omnipin.git",
+    "directory": "packages/filebase-upload"
+  },
+  "keywords": [
+    "filebase",
+    "s3",
+    "ipfs",
+    "car"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "pnpm build",
+    "types": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'",
+    "test:report": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=src/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/**/*.test.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "@smithy/types": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "ipfs-car": "^3.1.0",
+    "multiformats": "^14.0.8",
+    "typescript": "^7.0.2"
+  }
+}
