@@ -12,7 +12,8 @@
       "packages/*/src/**/*.ts",
       "packages/*/test/**/*.ts",
       "packages/*/*.config.ts",
-      "biome.json"
+      "biome.json",
+      "scripts/*.ts"
     ]
   },
   "formatter": {
