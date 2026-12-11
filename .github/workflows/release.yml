@@ -135,7 +135,13 @@ jobs:
           git commit -m 'chore: version packages'
           git push --force origin "$VERSION_BRANCH"
 
-          body="$(printf 'Merging this releases the packages below; the versions are staged on npm until `pnpm stage approve`.\n\n```\n%s\n```\n' "$status")"
+          # List the PRs merged since the last release tag, oldest first
+          last_tag="$(git tag --list '*@*' --sort=-creatordate | head -1)"
+          prs="$(git log --reverse --format=%H "${last_tag:+$last_tag..}HEAD" | while read -r sha; do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" \
+              --jq ".[] | select(.merged_at != null and .head.ref != \"$VERSION_BRANCH\") | \"- #\(.number) \(.title) (@\(.user.login))\""
+          done | awk '!seen[$0]++')"
+          body="${prs:-No pull requests merged since the last release.}"
           if gh pr view "$VERSION_BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
             gh pr edit "$VERSION_BRANCH" --body "$body"
           else
