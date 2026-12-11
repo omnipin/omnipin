@@ -1,8 +1,8 @@
 import * as assert from 'node:assert'
 import { describe, it } from 'node:test'
-import { getReusableDataSets } from '../../src/providers/ipfs/filecoin-datasets.js'
+import { getReusableDataSets } from './getReusableDataSets.ts'
 
-describe('Filecoin upload data set reuse', () => {
+describe('getReusableDataSets', () => {
   const providerId = 7n
   const zeroDataSet = { dataSetId: 0n, providerId, pdpEndEpoch: 0n }
 
