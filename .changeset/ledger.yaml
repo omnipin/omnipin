@@ -1,0 +1,16 @@
+"@omnipin/core@0.1.0":
+  dir: packages/core
+  intents:
+    - funny-rocks-learn
+"@omnipin/filebase-upload@1.2.0":
+  dir: packages/filebase-upload
+  intents:
+    - afraid-tips-swim
+"@omnipin/foc@0.0.22":
+  dir: packages/foc
+  intents:
+    - pretty-donkeys-lick
+omnipin@4.0.5:
+  dir: packages/cli
+  intents:
+    - new-planes-smoke
