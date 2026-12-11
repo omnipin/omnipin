@@ -1,8 +1,9 @@
 name: Release
 
 # On every push to main:
-# - if a package version is not on npm yet (a merged "Version packages" PR),
-#   stage it for publishing and create its tag and GitHub release;
+# - if a merged "Version packages" PR left versions without a tag, publish
+#   them to JSR (packages with a deno.json), stage them on npm and create
+#   their tags and GitHub releases;
 # - otherwise, if change intents are pending, open or update the
 #   "Version packages" PR that applies them with `pnpm version -r`.
 #
@@ -36,8 +37,9 @@ jobs:
         with:
           runtime: node@24
 
-      # A version counts as released once its tag exists: staged versions stay
-      # invisible to `pnpm view` until they are approved.
+      # A version is up for release once `pnpm version -r` wrote its changelog
+      # section (.changeset/changelogs/<name with / as !>@<version>.md), and
+      # released once its tag exists.
       - name: Find unreleased versions
         id: unpublished
         run: |
@@ -45,22 +47,11 @@ jobs:
           for manifest in packages/*/package.json; do
             [ "$(jq -r '.private // false' "$manifest")" = true ] && continue
             spec="$(jq -r '.name + "@" + .version' "$manifest")"
+            [ -f ".changeset/changelogs/${spec//\//!}.md" ] || continue
             git rev-parse -q --verify "refs/tags/$spec" > /dev/null && continue
-            if [ -z "$(pnpm view "$spec" version 2>/dev/null)" ]; then
-              packages+=("$spec")
-            fi
+            packages+=("$spec")
           done
           echo "specs=${packages[*]}" >> "$GITHUB_OUTPUT"
-
-      - name: Stage for publishing
-        if: steps.unpublished.outputs.specs != ''
-        env:
-          SPECS: ${{ steps.unpublished.outputs.specs }}
-        # Builds through each package's prepack / prepublishOnly script
-        run: |
-          filters=()
-          for spec in $SPECS; do filters+=(--filter "${spec%@*}"); done
-          pnpm stage publish -r --batch "${filters[@]}"
 
       - uses: denoland/setup-deno@v2
         if: steps.unpublished.outputs.specs != ''
@@ -68,7 +59,8 @@ jobs:
           deno-version: v2.x
 
       # Packages with a deno.json also go to JSR. JSR has no staging, so these
-      # versions are live right away.
+      # versions are live right away. Runs before npm staging so a JSR failure
+      # stops the release before anything is staged.
       - name: Publish to JSR
         if: steps.unpublished.outputs.specs != ''
         env:
@@ -81,6 +73,25 @@ jobs:
             case " $SPECS " in *" $spec "*) ;; *) continue ;; esac
             (cd "$dir" && deno publish --set-version "$(jq -r .version package.json)" --allow-dirty --allow-slow-types)
           done
+
+      # A package's first npm version is published by hand, since npm only
+      # accepts a trusted publisher for a package that exists, so skip
+      # versions that are already on npm.
+      - name: Stage for publishing
+        if: steps.unpublished.outputs.specs != ''
+        env:
+          SPECS: ${{ steps.unpublished.outputs.specs }}
+        # Builds through each package's prepack / prepublishOnly script
+        run: |
+          filters=()
+          for spec in $SPECS; do
+            if [ -z "$(pnpm view "$spec" version 2>/dev/null)" ]; then
+              filters+=(--filter "${spec%@*}")
+            fi
+          done
+          if [ ${#filters[@]} -gt 0 ]; then
+            pnpm stage publish -r --batch "${filters[@]}"
+          fi
 
       - name: Tag and create GitHub releases
         if: steps.unpublished.outputs.specs != ''
