@@ -106,13 +106,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SPECS: ${{ steps.unpublished.outputs.specs }}
         run: |
-          for manifest in packages/*/package.json; do
-            spec="$(jq -r '.name + "@" + .version' "$manifest")"
-            case " $SPECS " in *" $spec "*) ;; *) continue ;; esac
-            # Release notes are the version's section of the package CHANGELOG.md
-            version="$(jq -r .version "$manifest")"
-            awk -v heading="## $version" '$0 == heading { on = 1; next } on && /^## / { exit } on' \
-              "$(dirname "$manifest")/CHANGELOG.md" > notes.md
+          for spec in $SPECS; do
+            # The version's CHANGELOG.md section, formatted like Changesets'
+            # release notes (entries prefixed with their commit)
+            node scripts/release-notes.ts "${spec%@*}" "${spec##*@}" > notes.md
             gh release create "$spec" --target "$GITHUB_SHA" --title "$spec" --notes-file notes.md
           done
 
