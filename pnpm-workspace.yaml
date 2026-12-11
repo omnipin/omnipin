@@ -12,7 +12,11 @@ overrides:
 
 # Release management: `pnpm change` records intents, CI turns them into a
 # "Version packages" PR (`pnpm version -r`) and publishes once it is merged.
+# `pnpm version -r` deletes the intents it consumes and writes each package's
+# CHANGELOG.md, which the GitHub releases are made from.
 versioning:
   ignore:
     - docs
     - omnipin-monorepo
+  changelog:
+    storage: repository

@@ -37,9 +37,9 @@ jobs:
         with:
           runtime: node@24
 
-      # A version is up for release once `pnpm version -r` wrote its changelog
-      # section (.changeset/changelogs/<name with / as !>@<version>.md), and
-      # released once its tag exists.
+      # A version is up for release once `pnpm version -r` wrote its section to
+      # the package CHANGELOG.md (also for bumps that only follow a dependency,
+      # which the ledger does not record), and released once its tag exists.
       - name: Find unreleased versions
         id: unpublished
         run: |
@@ -47,7 +47,8 @@ jobs:
           for manifest in packages/*/package.json; do
             [ "$(jq -r '.private // false' "$manifest")" = true ] && continue
             spec="$(jq -r '.name + "@" + .version' "$manifest")"
-            [ -f ".changeset/changelogs/${spec//\//!}.md" ] || continue
+            version="$(jq -r .version "$manifest")"
+            grep -qFx "## $version" "$(dirname "$manifest")/CHANGELOG.md" 2> /dev/null || continue
             git rev-parse -q --verify "refs/tags/$spec" > /dev/null && continue
             packages+=("$spec")
           done
@@ -105,15 +106,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SPECS: ${{ steps.unpublished.outputs.specs }}
         run: |
-          for spec in $SPECS; do
-            # `pnpm version -r` writes each release's section to
-            # .changeset/changelogs/<name with / as !>@<version>.md
-            notes=".changeset/changelogs/${spec//\//!}.md"
-            if [ -f "$notes" ]; then
-              gh release create "$spec" --target "$GITHUB_SHA" --title "$spec" --notes-file "$notes"
-            else
-              gh release create "$spec" --target "$GITHUB_SHA" --title "$spec" --generate-notes
-            fi
+          for manifest in packages/*/package.json; do
+            spec="$(jq -r '.name + "@" + .version' "$manifest")"
+            case " $SPECS " in *" $spec "*) ;; *) continue ;; esac
+            # Release notes are the version's section of the package CHANGELOG.md
+            version="$(jq -r .version "$manifest")"
+            awk -v heading="## $version" '$0 == heading { on = 1; next } on && /^## / { exit } on' \
+              "$(dirname "$manifest")/CHANGELOG.md" > notes.md
+            gh release create "$spec" --target "$GITHUB_SHA" --title "$spec" --notes-file notes.md
           done
 
       - name: Open or update the "Version packages" PR
