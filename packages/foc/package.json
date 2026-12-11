@@ -1,6 +1,6 @@
 {
   "name": "@omnipin/foc",
-  "version": "0.0.22",
+  "version": "0.0.23",
   "description": "TypeScript toolkit for the Filecoin Onchain Cloud",
   "license": "MIT",
   "homepage": "https://github.com/omnipin/omnipin/tree/main/packages/foc",
