@@ -6,6 +6,10 @@
   dir: packages/core
   intents:
     - angry-bees-serve
+"@omnipin/core@0.1.2":
+  dir: packages/core
+  intents:
+    - honest-moles-start
 "@omnipin/filebase-upload@1.2.0":
   dir: packages/filebase-upload
   intents:
@@ -31,3 +35,7 @@ omnipin@4.0.6:
   intents:
     - giant-moons-travel
     - rare-geckos-thank
+omnipin@4.0.7:
+  dir: packages/cli
+  intents:
+    - honest-moles-start
