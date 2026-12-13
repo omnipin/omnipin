@@ -38,8 +38,8 @@ export const ensv2Addresses = {
     nameWrapper: '0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401',
   },
   sepolia: {
-    factory: '0xDa70306C98E97eCe36F997a21368e53298572991',
-    resolverImplementation: '0x115eb53F0c60696633855F90b138178Fb40b2b2C',
+    factory: '0x85dd30ad2F0aB38a1e30512Ca086F2b64c37Ec2e',
+    resolverImplementation: '0x2D686e0a740E7bAE291e2eBb342f0222a1cCFE9c',
     registry: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e',
     nameWrapper: '0x0635513f179D50A207757E05759CbD106d7dFcE8',
   },
