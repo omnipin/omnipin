@@ -200,6 +200,9 @@ A few services provide a pinning service API:
 - [Filebase](https://filebase.com) (requires a paid plan)
 - [Fula](https://cloud.fx.land) — has first-class support, including CAR
   upload. See [Fula](#fula) below.
+- [Octopin](https://octopin.app/docs/pinning-api) (pinning an existing CID
+  requires a paid plan or the 14-day trial). Set `OMNIPIN_SPEC_URL` to
+  `https://api.octopin.app/psa`.
 
 ## Filebase
 
